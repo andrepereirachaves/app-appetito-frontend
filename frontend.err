@@ -1,0 +1,138 @@
+DEBUG PROXY: Backend Error (500): {"detail":"Error updating complex data: {'message': \"Could not find the 'max_options' column of 'product_option_groups' in the schema cache\", 'code': 'PGRST204', 'hint': None, 'details': None}"}
+DEBUG PROXY: Backend Error (500): {"detail":"Error updating complex data: {'message': \"Could not find the 'max_options' column of 'product_option_groups' in the schema cache\", 'code': 'PGRST204', 'hint': None, 'details': None}"}
+DEBUG PROXY: Backend Error (500): {"detail":"Error updating complex data: {'message': \"Could not find the 'max_options' column of 'product_option_groups' in the schema cache\", 'code': 'PGRST204', 'hint': None, 'details': None}"}
+DEBUG PROXY: Backend Error (500): {"detail":"{'message': \"Could not find the 'user_id' column of 'cashiers' in the schema cache\", 'code': 'PGRST204', 'hint': None, 'details': None}"}
+DEBUG PROXY: Backend Error (500): {"detail":"{'message': \"Could not find the 'user_id' column of 'cashiers' in the schema cache\", 'code': 'PGRST204', 'hint': None, 'details': None}"}
+DEBUG PROXY: Fetch error: [TypeError: fetch failed] {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:8000
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16) {
+    errno: -4078,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 8000
+  }
+}
+DEBUG PROXY: Fetch error: [TypeError: fetch failed] {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:8000
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16) {
+    errno: -4078,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 8000
+  }
+}
+DEBUG PROXY: Backend Error (500): {"detail":"{'message': \"Could not find the 'user_id' column of 'cashiers' in the schema cache\", 'code': 'PGRST204', 'hint': None, 'details': None}"}
+DEBUG PROXY: Backend Error (500): {"detail":"{'message': \"Could not find the 'user_id' column of 'cashiers' in the schema cache\", 'code': 'PGRST204', 'hint': None, 'details': None}"}
+DEBUG PROXY: Fetch error: [TypeError: fetch failed] {
+  [cause]: SocketError: other side closed
+      at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7825:26)
+      at Socket.emit (node:events:521:24)
+      at endReadableNT (node:internal/streams/readable:1735:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'UND_ERR_SOCKET',
+    socket: {
+      localAddress: '127.0.0.1',
+      localPort: 57283,
+      remoteAddress: '127.0.0.1',
+      remotePort: 8000,
+      remoteFamily: 'IPv4',
+      timeout: undefined,
+      bytesWritten: 1056,
+      bytesRead: 0
+    }
+  }
+}
+DEBUG PROXY: Fetch error: [TypeError: fetch failed] {
+  [cause]: SocketError: other side closed
+      at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7825:26)
+      at Socket.emit (node:events:521:24)
+      at endReadableNT (node:internal/streams/readable:1735:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'UND_ERR_SOCKET',
+    socket: {
+      localAddress: '127.0.0.1',
+      localPort: 57284,
+      remoteAddress: '127.0.0.1',
+      remotePort: 8000,
+      remoteFamily: 'IPv4',
+      timeout: undefined,
+      bytesWritten: 1075,
+      bytesRead: 0
+    }
+  }
+}
+[TypeError: fetch failed] {
+  [cause]: ConnectTimeoutError: Connect Timeout Error (attempted address: oyhtpkyqskfolvgjqgal.supabase.co:443, timeout: 10000ms)
+      at onConnectTimeout (node:internal/deps/undici/undici:1991:23)
+      at Immediate._onImmediate (node:internal/deps/undici/undici:1957:35)
+      at process.processImmediate (node:internal/timers:504:21) {
+    code: 'UND_ERR_CONNECT_TIMEOUT'
+  }
+}
+DEBUG PROXY: Backend Error (500): {"detail":"Error updating complex data: {'message': \"Could not find the 'name' column of 'menu_item_sizes' in the schema cache\", 'code': 'PGRST204', 'hint': None, 'details': None}"}
+[TypeError: fetch failed] {
+  [cause]: Error: getaddrinfo ENOTFOUND oyhtpkyqskfolvgjqgal.supabase.co
+      at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26) {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'oyhtpkyqskfolvgjqgal.supabase.co'
+  }
+}
+[TypeError: fetch failed] {
+  [cause]: Error: getaddrinfo ENOTFOUND oyhtpkyqskfolvgjqgal.supabase.co
+      at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26) {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'oyhtpkyqskfolvgjqgal.supabase.co'
+  }
+}
+[TypeError: fetch failed] {
+  [cause]: Error: getaddrinfo ENOTFOUND oyhtpkyqskfolvgjqgal.supabase.co
+      at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26) {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'oyhtpkyqskfolvgjqgal.supabase.co'
+  }
+}
+[TypeError: fetch failed] {
+  [cause]: Error: getaddrinfo ENOTFOUND oyhtpkyqskfolvgjqgal.supabase.co
+      at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26) {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'oyhtpkyqskfolvgjqgal.supabase.co'
+  }
+}
+[TypeError: fetch failed] {
+  [cause]: Error: getaddrinfo ENOTFOUND oyhtpkyqskfolvgjqgal.supabase.co
+      at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26) {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'oyhtpkyqskfolvgjqgal.supabase.co'
+  }
+}
+[TypeError: fetch failed] {
+  [cause]: Error: getaddrinfo ENOTFOUND oyhtpkyqskfolvgjqgal.supabase.co
+      at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26) {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'oyhtpkyqskfolvgjqgal.supabase.co'
+  }
+}
+[TypeError: fetch failed] {
+  [cause]: Error: getaddrinfo ENOTFOUND oyhtpkyqskfolvgjqgal.supabase.co
+      at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26) {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'oyhtpkyqskfolvgjqgal.supabase.co'
+  }
+}
+DEBUG PROXY: Backend Error (401): {"detail":"X-User-Id header missing"}
