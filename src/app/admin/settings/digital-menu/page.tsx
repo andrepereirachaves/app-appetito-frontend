@@ -36,9 +36,9 @@ const PRESET_COLORS = [
   { label: 'Rosa', value: '#EC4899' },
 ];
 
-const CARDAPIO_BASE_URL = (
-  process.env.NEXT_PUBLIC_CARDAPIO_FRONTEND_URL || 'http://localhost:3002'
-).replace(/\/$/, '');
+const CARDAPIO_BASE_URL = (process.env.NEXT_PUBLIC_CARDAPIO_FRONTEND_URL || '')
+  .trim()
+  .replace(/\/$/, '');
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
@@ -113,7 +113,7 @@ export default function DigitalMenuSettingsPage() {
         title="Cardápio Digital"
         description="Personalize a aparência e experiência do seu cardápio online."
       >
-        {restaurantSlug && (
+        {restaurantSlug && CARDAPIO_BASE_URL && (
           <a
             href={`${CARDAPIO_BASE_URL}/${restaurantSlug}`}
             target="_blank"

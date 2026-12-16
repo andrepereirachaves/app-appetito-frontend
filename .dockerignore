@@ -3,4 +3,14 @@ node_modules
 .git
 .cache
 .env
-.env.local
+.env.*
+!.env.example
+npm-debug.log*
+*.log
+test-results
+playwright-report
+e2e
+frontend.err
+tsconfig.tsbuildinfo
+README.md
+docker-compose.yml
