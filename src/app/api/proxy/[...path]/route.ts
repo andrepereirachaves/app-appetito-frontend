@@ -68,6 +68,11 @@ async function proxy(request: NextRequest, { params }: { params: { path: string[
   if (session.userId) {
     headers.set('X-User-Id', session.userId);
   }
+  // The iFood management endpoints validate the logged-in user's bearer
+  // token. Keep it on the server-to-server hop; it never reaches the browser.
+  if (pathSegments[0] === 'internal' && pathSegments[1] === 'ifood' && session.accessToken) {
+    headers.set('Authorization', `Bearer ${session.accessToken}`);
+  }
   // Authorize the X-User-Id fallback so the backend can accept it.
   if (PROXY_SECRET) {
     headers.set('X-Proxy-Secret', PROXY_SECRET);

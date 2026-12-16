@@ -1,6 +1,7 @@
 ﻿'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
   Save,
   Loader2,
@@ -109,15 +110,6 @@ const INTEGRATION_DEFS: Record<string, { fields: FieldDef[]; icon: any; color: s
       { key: 'webhook_url', label: 'Webhook URL', type: 'text', placeholder: 'https://' },
     ],
   },
-  ifood: {
-    icon: ShoppingBag,
-    color: 'text-[#EA1D2C]',
-    fields: [
-      { key: 'api_key', label: 'API Key', type: 'password', placeholder: '••••••••' },
-      { key: 'store_id', label: 'Store ID', type: 'text', placeholder: '12345' },
-      { key: 'webhook_url', label: 'Webhook URL', type: 'text', placeholder: 'https://' },
-    ],
-  },
   uber_eats: {
     icon: ShoppingBag,
     color: 'text-[#06C167]',
@@ -146,7 +138,6 @@ const DEFAULT_INTEGRATIONS: IntegrationConfig[] = [
   { id: 'telegram', name: 'Telegram', provider: 'telegram', group: 'chat', enabled: false, environment: 'production', fields: {} },
   { id: 'mercado_pago', name: 'Mercado Pago', provider: 'payment', group: 'payment', enabled: false, environment: 'sandbox', fields: {} },
   { id: 'stripe', name: 'Stripe', provider: 'payment', group: 'payment', enabled: false, environment: 'sandbox', fields: {} },
-  { id: 'ifood', name: 'iFood', provider: 'ifood', group: 'marketplace', enabled: false, environment: 'sandbox', fields: {} },
   { id: 'uber_eats', name: 'UberEats', provider: 'uber_eats', group: 'marketplace', enabled: false, environment: 'sandbox', fields: {} },
   { id: 'webhook', name: 'Webhooks Personalizados', provider: 'webhook', group: 'webhook', enabled: false, environment: 'sandbox', fields: {} },
 ];
@@ -298,8 +289,16 @@ export default function IntegrationsPage() {
       const patch = await fetch('/api/proxy/settings/restaurant', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
+        // Keep any legacy iFood settings untouched. Its link and mode are now
+        // configured through the authenticated nucleus endpoint below.
         body: JSON.stringify({
-          config_json: { ...(current.config_json ?? {}), integrations },
+          config_json: {
+            ...(current.config_json ?? {}),
+            integrations: [
+              ...integrations,
+              ...((current.config_json?.integrations ?? []).filter((i: IntegrationConfig) => i.id === 'ifood')),
+            ],
+          },
         }),
       });
       if (!patch.ok) throw new Error('Erro ao salvar');
@@ -348,6 +347,14 @@ export default function IntegrationsPage() {
       </PageHeader>
 
       {toast && <Toast type={toast.type} message={toast.message} />}
+
+      <Link href="/admin/settings/integrations/ifood" className="flex items-center justify-between gap-4 rounded-radius-xl border border-red-200 bg-red-50 p-5 transition-colors hover:bg-red-100">
+        <span>
+          <strong className="block text-sm text-text-primary">Vínculo e saúde do iFood</strong>
+          <span className="mt-1 block text-xs text-text-secondary">Configure o merchant e consulte os eventos pelo núcleo.</span>
+        </span>
+        <span className="shrink-0 text-sm font-bold text-red-700">Configurar →</span>
+      </Link>
 
       <form id="integrations-form" onSubmit={handleSave} className="flex flex-col gap-space-6">
         {groups.map((group) => {
