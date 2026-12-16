@@ -104,7 +104,7 @@ export default function RegisterPage() {
   function validateStep1(): boolean {
     setError(null);
     if (!email) { setError('Informe seu email'); return false; }
-    if (password.length < 6) { setError('A senha deve ter no mínimo 6 caracteres'); return false; }
+    if (password.length < 8) { setError('A senha deve ter no mínimo 8 caracteres'); return false; }
     if (password !== confirmPassword) { setError('As senhas não conferem'); return false; }
     return true;
   }
@@ -145,7 +145,10 @@ export default function RegisterPage() {
     if (result?.error) {
       setError(result.error);
       setLoading(false);
+      return;
     }
+    setSuccess(true);
+    setLoading(false);
   }
 
   function formatCep(value: string) {
@@ -186,8 +189,9 @@ export default function RegisterPage() {
             <div className="mt-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-green-600">
               <CheckIcon />
             </div>
-            <h2 className="mt-4 text-xl font-bold text-text-primary">Conta criada com sucesso!</h2>
-            <p className="text-sm text-text-secondary text-center">Você será redirecionado para o painel.</p>
+            <h2 className="mt-4 text-xl font-bold text-text-primary">Confirme seu e-mail</h2>
+            <p className="text-sm text-text-secondary text-center">Enviamos um link de confirmação para {email}. Depois de confirmar, entre com seu e-mail e senha para concluir a criação do restaurante.</p>
+            <Link href="/admin/login" className="mt-4 text-sm font-bold text-[#DA291C]">Ir para o login</Link>
           </CardHeader>
         </Card>
       </div>
