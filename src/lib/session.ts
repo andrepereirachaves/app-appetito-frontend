@@ -9,6 +9,20 @@ export interface SessionData {
   // Ficam so neste cookie httpOnly criptografado, nunca no navegador.
   accessToken?: string;
   refreshToken?: string;
+  // Dados do restaurante coletados no cadastro, aguardando confirmacao
+  // de e-mail e onboarding pelo nucleo.
+  pendingRestaurant?: {
+    name: string;
+    document: string;
+    phone: string;
+    cep: string;
+    street: string;
+    number: string;
+    complement: string;
+    neighborhood: string;
+    city: string;
+    state: string;
+  };
 }
 
 export const defaultSession: SessionData = {};

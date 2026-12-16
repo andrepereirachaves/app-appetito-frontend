@@ -1,10 +1,8 @@
 'use server';
 
-import { createClient } from '@supabase/supabase-js';
 import { getIronSession } from 'iron-session';
 import { cookies } from 'next/headers';
 import { sessionOptions, SessionData } from '@/lib/session';
-import { redirect } from 'next/navigation';
 
 export interface RegisterData {
   email: string;
@@ -21,110 +19,53 @@ export interface RegisterData {
   state: string;
 }
 
-function generateSlug(name: string): string {
-  return name
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-    .substring(0, 60) || 'restaurante';
-}
-
+// Arquitetura fechada em 15/12/2026: cadastro passa pelo nucleo, que
+// cria a conta no Supabase Auth com confirmacao de e-mail de verdade.
+// Nada de service_role neste frontend, nada de conta ja confirmada.
+// O restaurante e criado depois, no onboarding pelo nucleo, com os
+// dados guardados na sessao httpOnly.
 export async function registerAction(data: RegisterData) {
-  const { email, password, name, document, phone, cep, street, number, complement, neighborhood, city, state } = data;
+  const { email, password, name } = data;
 
-  if (!email || !password || password.length < 6 || !name) {
+  if (!email || !password || !name) {
     return { error: 'Preencha todos os campos obrigatórios' };
   }
-
-  const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL!;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-  const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  });
-
-  // Check if user already exists
-  const { data: existingUsers } = await supabaseAdmin.auth.admin.listUsers();
-  const existing = existingUsers?.users?.find((u: any) => u.email === email);
-  if (existing) {
-    return { error: 'Este email já está cadastrado. Faça login ou recupere sua senha.' };
+  if (password.length < 8) {
+    return { error: 'A senha deve ter no mínimo 8 caracteres' };
   }
 
-  // Create auth user
-  const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
-    email,
-    password,
-    email_confirm: true,
-    user_metadata: { role: 'owner' },
-  });
+  const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8003';
 
-  if (authError || !authData?.user?.id) {
-    console.error('Auth create error:', authError?.message);
-    return { error: authError?.message || 'Erro ao criar conta' };
-  }
-
-  const userId = authData.user.id;
-  const slug = generateSlug(name);
-
-  // Create restaurant
-  const { data: restaurantData, error: restError } = await supabaseAdmin
-    .from('restaurants')
-    .insert({
-      name,
-      document: document || null,
-      slug,
-      active: true,
-      phone: phone || null,
-      config_json: {
-        address: { cep, street, number, complement, neighborhood, city, state },
-      },
-    })
-    .select('id')
-    .single();
-
-  if (restError || !restaurantData) {
-    console.error('Restaurant insert error:', restError?.message);
-    try { await supabaseAdmin.auth.admin.deleteUser(userId); } catch {}
-    return { error: 'Erro ao criar restaurante' };
-  }
-
-  const restaurantId = restaurantData.id;
-
-  // Create user profile
-  const { error: userError } = await supabaseAdmin.from('users').insert({
-    id: userId,
-    restaurant_id: restaurantId,
-    email,
-    name,
-    role: 'owner',
-  });
-
-  if (userError) {
-    console.error('User insert error:', userError?.message);
-    try { await supabaseAdmin.auth.admin.deleteUser(userId); } catch {}
-    try { await supabaseAdmin.from('restaurants').delete().eq('id', restaurantId); } catch {}
-    return { error: 'Erro ao criar perfil de usuário' };
-  }
-
-  // Create trial subscription via backend
-  const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
   try {
-    await fetch(`${backendUrl}/api/v1/plans/subscriptions/trial`, {
+    const response = await fetch(`${backendUrl}/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ restaurant_id: restaurantId }),
+      body: JSON.stringify({ email, password }),
+      cache: 'no-store',
     });
+
+    if (!response.ok) {
+      return { error: 'Não foi possível concluir o cadastro. Confira os dados e tente de novo.' };
+    }
   } catch {
-    // Non-critical — trial can be created later
+    return { error: 'Erro ao conectar com o servidor de autenticação' };
   }
 
-  // Save session
   const cookieStore = await cookies();
   const session = await getIronSession<SessionData>(cookieStore, sessionOptions);
-  session.userId = userId;
-  session.restaurantId = restaurantId;
-  session.role = 'owner';
+  session.pendingRestaurant = {
+    name: data.name,
+    document: data.document,
+    phone: data.phone,
+    cep: data.cep,
+    street: data.street,
+    number: data.number,
+    complement: data.complement,
+    neighborhood: data.neighborhood,
+    city: data.city,
+    state: data.state,
+  };
   await session.save();
 
-  redirect('/admin/dashboard');
+  return { success: true, confirmationPending: true };
 }
