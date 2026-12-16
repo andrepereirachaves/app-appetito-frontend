@@ -5,6 +5,10 @@ export interface SessionData {
   userId?: string;
   role?: string;
   restaurantId?: string;
+  // Tokens da sessao Supabase Auth emitidos pelo nucleo no login.
+  // Ficam so neste cookie httpOnly criptografado, nunca no navegador.
+  accessToken?: string;
+  refreshToken?: string;
 }
 
 export const defaultSession: SessionData = {};

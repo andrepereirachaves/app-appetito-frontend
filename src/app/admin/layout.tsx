@@ -37,6 +37,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { SidebarCashierWidget } from '@/components/caixa/SidebarCashierWidget';
+import { logoutAction } from '@/app/actions/auth';
 
 // ─── Nav structure ─────────────────────────────────────────────────────────
 
@@ -556,17 +557,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               {!collapsed && 'Notificações'}
             </Link>
 
-            <Link
-              href="/admin/login"
-              title="Sair"
-              className={cn(
-                'flex items-center rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer',
-                collapsed && 'justify-center px-2',
-              )}
-            >
-              <LogOut className={cn('h-5 w-5 shrink-0', !collapsed && 'mr-3')} />
-              {!collapsed && 'Encerrar Sessão'}
-            </Link>
+            <form action={logoutAction}>
+              <button
+                type="submit"
+                title="Sair"
+                className={cn(
+                  'flex w-full items-center rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer',
+                  collapsed && 'justify-center px-2',
+                )}
+              >
+                <LogOut className={cn('h-5 w-5 shrink-0', !collapsed && 'mr-3')} />
+                {!collapsed && 'Encerrar Sessão'}
+              </button>
+            </form>
           </div>
         </aside>
 
