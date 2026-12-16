@@ -227,6 +227,7 @@ const MENU_ITEMS: MenuItemType[] = [
       { href: '/admin/settings/fiscal', label: 'Nota Fiscal' },
       { href: '/admin/cashier', label: 'Frente de Caixa' },
       { href: '/admin/settings/integrations', label: 'Integrações' },
+      { href: '/admin/settings/integrations/ifood', label: 'Vínculo iFood' },
       { href: '/admin/settings/digital-menu', label: 'Cardápio Digital' },
       { href: '/admin/settings/social', label: 'Rede Sociais' },
       { href: '/admin/settings/delivery', label: 'Entregadores' },
