@@ -130,16 +130,22 @@ export async function forgotPasswordAction(formData: FormData) {
   }
 }
 
-export async function resetPasswordAction(formData: FormData) {
+export async function resetPasswordAction(recoveryToken: string | null, formData: FormData) {
   const password = formData.get('password') as string;
   if (!password || password.length < 8) {
     return { error: 'A senha deve ter no mínimo 8 caracteres' };
+  }
+  if (!recoveryToken) {
+    return { error: 'Link inválido ou expirado. Solicite um novo link de recuperação.' };
   }
 
   try {
     const response = await fetch(`${backendUrl()}/auth/reset-password`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${recoveryToken}`,
+      },
       body: JSON.stringify({ password }),
       cache: 'no-store',
     });

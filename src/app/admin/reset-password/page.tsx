@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { createClient } from '@supabase/supabase-js';
 import { resetPasswordAction } from '@/app/actions/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,6 +34,7 @@ export default function ResetPasswordPage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [sessionReady, setSessionReady] = useState(false);
+  const [recoveryToken, setRecoveryToken] = useState<string | null>(null);
 
   useEffect(() => {
     const hashParams = new URLSearchParams(window.location.hash.replace('#', '?'));
@@ -43,20 +43,11 @@ export default function ResetPasswordPage() {
     const type = hashParams.get('type');
 
     if (type === 'recovery' && accessToken) {
-      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-      const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-      const supabase = createClient(supabaseUrl, supabaseKey);
-
-      supabase.auth.setSession({
-        access_token: accessToken,
-        refresh_token: refreshToken || '',
-      }).then(({ error: sessionError }) => {
-        if (sessionError) {
-          setError('Link inválido ou expirado. Solicite um novo link de recuperação.');
-        } else {
-          setSessionReady(true);
-        }
-      });
+      // O token vai para o nucleo na troca de senha; frontend nao fala
+      // direto com o Supabase. Limpa o hash para o token nao ficar na URL.
+      setRecoveryToken(accessToken);
+      window.history.replaceState(null, '', window.location.pathname);
+      setSessionReady(true);
     } else {
       setError('Link inválido. Solicite um novo link de recuperação.');
     }
@@ -64,7 +55,7 @@ export default function ResetPasswordPage() {
 
   async function handleSubmit(formData: FormData) {
     setError(null);
-    const result = await resetPasswordAction(formData);
+    const result = await resetPasswordAction(recoveryToken, formData);
     if (result?.error) {
       setError(result.error);
     } else if (result?.success) {
