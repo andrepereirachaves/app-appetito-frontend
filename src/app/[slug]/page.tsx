@@ -581,10 +581,10 @@ export default function CatalogPage({ params }: { params: { slug: string } }) {
   const cfg = restaurant.config_json || {};
   const accentColor = cfg.accent_color || '#F97316';
   const openStatus = isOpen(cfg.business_hours);
-  // Backend roda em Docker e monta URLs do storage com host.docker.internal,
-  // que o browser do host não resolve. Trocar pela porta mapeada local.
-  const logoUrl = (cfg.logo_url || 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&q=80&w=200&h=200').replace('host.docker.internal', 'localhost');
-  const coverUrl = (cfg.cover_url || 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&q=80&w=1200&h=400').replace('host.docker.internal', 'localhost');
+  // As URLs publicas de imagem sao responsabilidade do nucleo; o frontend
+  // nao reescreve host nem porta (nada de localhost fixo no codigo).
+  const logoUrl = cfg.logo_url || 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&q=80&w=200&h=200';
+  const coverUrl = cfg.cover_url || 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&q=80&w=1200&h=400';
 
   const mostOrdered = products
     .filter((p) => !p.is_out_of_stock)

@@ -3,6 +3,7 @@
 import { getIronSession } from 'iron-session';
 import { cookies } from 'next/headers';
 import { sessionOptions, SessionData } from '@/lib/session';
+import { getBackendUrl } from '@/lib/backend-url';
 
 export interface RegisterData {
   email: string;
@@ -34,7 +35,10 @@ export async function registerAction(data: RegisterData) {
     return { error: 'A senha deve ter no mínimo 8 caracteres' };
   }
 
-  const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8003';
+  const backendUrl = getBackendUrl();
+  if (!backendUrl) {
+    return { error: 'Erro ao conectar com o servidor de autenticação' };
+  }
 
   try {
     const response = await fetch(`${backendUrl}/auth/register`, {

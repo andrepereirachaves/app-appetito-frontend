@@ -113,8 +113,8 @@ export default function EstablishmentSettings() {
 
           const config = data.config_json || {};
           setWhatsapp(config.whatsapp || '');
-          setLogoUrl((config.logo_url || '').replace('host.docker.internal', 'localhost'));
-          setBannerUrl((config.cover_url || '').replace('host.docker.internal', 'localhost'));
+          setLogoUrl(config.logo_url || '');
+          setBannerUrl(config.cover_url || '');
 
           if (config.address) {
             setZipcode(config.address.zipcode || '');
@@ -198,9 +198,9 @@ export default function EstablishmentSettings() {
       }
 
       const data = await res.json();
-      // Backend roda em Docker e monta a URL do storage com host.docker.internal,
-      // que o browser do host não resolve. Trocar pela porta mapeada local.
-      const normalizedUrl = (data.url || '').replace('host.docker.internal', 'localhost');
+      // A URL publica da imagem e responsabilidade do nucleo; o frontend nao
+      // reescreve host nem porta (nada de localhost fixo no codigo).
+      const normalizedUrl = data.url || '';
       setLogoUrl(normalizedUrl);
 
       const patch = await fetch('/api/proxy/settings/restaurant', {
@@ -252,9 +252,9 @@ export default function EstablishmentSettings() {
       }
 
       const data = await res.json();
-      // Backend roda em Docker e monta a URL do storage com host.docker.internal,
-      // que o browser do host não resolve. Trocar pela porta mapeada local.
-      const normalizedUrl = (data.url || '').replace('host.docker.internal', 'localhost');
+      // A URL publica da imagem e responsabilidade do nucleo; o frontend nao
+      // reescreve host nem porta (nada de localhost fixo no codigo).
+      const normalizedUrl = data.url || '';
       setBannerUrl(normalizedUrl);
 
       const patch = await fetch('/api/proxy/settings/restaurant', {

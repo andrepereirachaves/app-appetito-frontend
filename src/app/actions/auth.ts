@@ -3,15 +3,17 @@
 import { getIronSession } from 'iron-session';
 import { cookies } from 'next/headers';
 import { sessionOptions, SessionData } from '@/lib/session';
+import { getBackendUrl } from '@/lib/backend-url';
 import { redirect } from 'next/navigation';
 
 // Arquitetura fechada em 15/12/2026: o frontend nunca fala direto com o
 // Supabase. Identidade e validada pelo app-appetito-backend (Supabase
 // Auth por baixo) e guardada nesta sessao httpOnly.
-const backendUrl = () =>
-  process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8003';
-
 export async function loginAction(formData: FormData) {
+  const backendUrl = getBackendUrl();
+  if (!backendUrl) {
+    return { error: 'Erro ao conectar com o servidor de autenticação' };
+  }
   const email = formData.get('email') as string;
   const password = formData.get('password') as string;
 
@@ -30,7 +32,7 @@ export async function loginAction(formData: FormData) {
   };
 
   try {
-    const response = await fetch(`${backendUrl()}/auth/login`, {
+    const response = await fetch(`${backendUrl}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password }),
@@ -67,7 +69,7 @@ export async function loginAction(formData: FormData) {
   // Se falhar, o login segue e o proximo tenta de novo.
   if (!session.restaurantId && session.pendingRestaurant) {
     try {
-      const onboarding = await fetch(`${backendUrl()}/auth/onboarding`, {
+      const onboarding = await fetch(`${backendUrl}/auth/onboarding`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -96,9 +98,10 @@ export async function logoutAction() {
   const cookieStore = await cookies();
   const session = await getIronSession<SessionData>(cookieStore, sessionOptions);
 
-  if (session.accessToken) {
+  const backendUrl = getBackendUrl();
+  if (session.accessToken && backendUrl) {
     try {
-      await fetch(`${backendUrl()}/auth/logout`, {
+      await fetch(`${backendUrl}/auth/logout`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${session.accessToken}` },
         cache: 'no-store',
@@ -116,8 +119,11 @@ export async function forgotPasswordAction(formData: FormData) {
   const email = formData.get('email') as string;
   if (!email) return { error: 'Informe seu email' };
 
+  const backendUrl = getBackendUrl();
+  if (!backendUrl) return { error: 'Erro ao conectar com o servidor' };
+
   try {
-    const response = await fetch(`${backendUrl()}/auth/forgot-password`, {
+    const response = await fetch(`${backendUrl}/auth/forgot-password`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email }),
@@ -139,8 +145,11 @@ export async function resetPasswordAction(recoveryToken: string | null, formData
     return { error: 'Link inválido ou expirado. Solicite um novo link de recuperação.' };
   }
 
+  const backendUrl = getBackendUrl();
+  if (!backendUrl) return { error: 'Erro ao conectar com o servidor' };
+
   try {
-    const response = await fetch(`${backendUrl()}/auth/reset-password`, {
+    const response = await fetch(`${backendUrl}/auth/reset-password`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

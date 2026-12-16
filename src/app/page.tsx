@@ -2,11 +2,10 @@ import Link from 'next/link';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ArrowRight, QrCode, Smartphone, LayoutDashboard, BarChart3, Users, GitBranch } from 'lucide-react';
 
-// The customer-facing menu runs as its own app. Keep this configurable for
-// production while making the local Docker/dev setup work out of the box.
-const cardapioDemoUrl = `${(
-  process.env.NEXT_PUBLIC_CARDAPIO_FRONTEND_URL || 'http://localhost:3002'
-).replace(/\/$/, '')}/teste-burger`;
+// The customer-facing menu runs as its own app at the URL configured by
+// NEXT_PUBLIC_CARDAPIO_FRONTEND_URL (never hardcoded in code).
+const cardapioBaseUrl = (process.env.NEXT_PUBLIC_CARDAPIO_FRONTEND_URL || '').trim().replace(/\/$/, '');
+const cardapioDemoUrl = cardapioBaseUrl ? `${cardapioBaseUrl}/teste-burger` : null;
 
 const features = [
   {
@@ -151,10 +150,12 @@ export default function LandingPage() {
               </p>
 
               <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-                <a href={cardapioDemoUrl} className={buttonVariants({ variant: 'primary', size: 'xl' })}>
-                  Ver Demonstração
-                  <ArrowRight className="h-5 w-5" />
-                </a>
+                {cardapioDemoUrl && (
+                  <a href={cardapioDemoUrl} className={buttonVariants({ variant: 'primary', size: 'xl' })}>
+                    Ver Demonstração
+                    <ArrowRight className="h-5 w-5" />
+                  </a>
+                )}
                 <Link href="/admin/register">
                   <Button variant="strong" size="xl">
                     Criar Conta Grátis
@@ -290,16 +291,18 @@ export default function LandingPage() {
                   Começar Agora
                 </Button>
               </Link>
-              <a
-                href={cardapioDemoUrl}
-                className={buttonVariants({
-                  variant: 'outline',
-                  size: 'xl',
-                  className: 'border-white/30 text-white hover:bg-white/10',
-                })}
-              >
-                Ver Demonstração
-              </a>
+              {cardapioDemoUrl && (
+                <a
+                  href={cardapioDemoUrl}
+                  className={buttonVariants({
+                    variant: 'outline',
+                    size: 'xl',
+                    className: 'border-white/30 text-white hover:bg-white/10',
+                  })}
+                >
+                  Ver Demonstração
+                </a>
+              )}
             </div>
           </div>
         </section>
