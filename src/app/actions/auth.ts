@@ -61,6 +61,32 @@ export async function loginAction(formData: FormData) {
   session.restaurantId = data.user.restaurant_id ?? undefined;
   session.accessToken = data.access_token;
   session.refreshToken = data.refresh_token;
+
+  // Primeiro login apos confirmar o e-mail: se ainda nao ha restaurante
+  // e o cadastro guardou os dados, o nucleo cria restaurante + admin.
+  // Se falhar, o login segue e o proximo tenta de novo.
+  if (!session.restaurantId && session.pendingRestaurant) {
+    try {
+      const onboarding = await fetch(`${backendUrl()}/auth/onboarding`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${data.access_token}`,
+        },
+        body: JSON.stringify(session.pendingRestaurant),
+        cache: 'no-store',
+      });
+      if (onboarding.ok) {
+        const created = await onboarding.json();
+        session.restaurantId = created.restaurant_id;
+        session.role = created.role;
+        session.pendingRestaurant = undefined;
+      }
+    } catch {
+      // Mantem pendingRestaurant para tentar no proximo login.
+    }
+  }
+
   await session.save();
 
   redirect('/admin/dashboard');
