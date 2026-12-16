@@ -2,13 +2,12 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { getIronSession } from 'iron-session';
 import { sessionOptions, SessionData } from './lib/session';
-import { updateSession } from './lib/supabase/middleware';
 
 export async function middleware(request: NextRequest) {
-  // Renova a sessao Supabase Auth (decisao de 15/12/2026: Supabase manda).
-  // O iron-session abaixo fica so ate o login migrar; nao adicionar regra
-  // nova nele.
-  const { response } = await updateSession(request);
+  // Arquitetura fechada em 15/12/2026: frontend nunca fala direto com o
+  // Supabase; identidade e validada pelo app-appetito-backend e guardada
+  // nesta sessao httpOnly.
+  const response = NextResponse.next();
 
   const session = await getIronSession<SessionData>(request, response, sessionOptions);
 

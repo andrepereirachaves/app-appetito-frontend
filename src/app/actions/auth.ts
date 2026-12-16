@@ -1,10 +1,15 @@
 'use server';
 
-import { createClient } from '@supabase/supabase-js';
 import { getIronSession } from 'iron-session';
 import { cookies } from 'next/headers';
 import { sessionOptions, SessionData } from '@/lib/session';
 import { redirect } from 'next/navigation';
+
+// Arquitetura fechada em 15/12/2026: o frontend nunca fala direto com o
+// Supabase. Identidade e validada pelo app-appetito-backend (Supabase
+// Auth por baixo) e guardada nesta sessao httpOnly.
+const backendUrl = () =>
+  process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8003';
 
 export async function loginAction(formData: FormData) {
   const email = formData.get('email') as string;
@@ -14,71 +19,83 @@ export async function loginAction(formData: FormData) {
     return { error: 'Email e senha são obrigatórios' };
   }
 
-  const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+  let data: {
+    access_token?: string;
+    refresh_token?: string;
+    user?: {
+      id?: string;
+      role?: string | null;
+      restaurant_id?: string | null;
+    };
+  };
 
   try {
-    // CALLING THE BACKEND INSTEAD OF SUPABASE DIRECTLY
-    const response = await fetch(`${backendUrl}/api/v1/auth/login`, {
+    const response = await fetch(`${backendUrl()}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password }),
+      cache: 'no-store',
     });
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      return { error: errorData.detail || 'Credenciais inválidas' };
-    }
-
-    const { token, user } = await response.json();
-
-    if (!user || !user.id) {
-      return { error: 'Erro ao processar login no servidor' };
-    }
-
-    // Now we save the session in cookies using iron-session
-    const cookieStore = await cookies();
-    const session = await getIronSession<SessionData>(cookieStore, sessionOptions);
-    
-    session.userId = user.id;
-    session.role = user.role;
-    // We store the token if the session data supports it, or we use it for subsequent calls
-    // Since SessionData might not have 'token', we ensure it's handled or added.
-    
-    await session.save();
-
-    // Check subscription status via backend
-    try {
-      const subRes = await fetch(`${backendUrl}/api/v1/plans/subscriptions/status`, {
-        headers: { 'X-User-Id': user.id },
-      });
-      if (subRes.ok) {
-        const subData = await subRes.json();
-        if (subData.is_expired) {
-          redirect('/admin/settings/account/plans?trial_expired=1');
-        }
+      if (response.status === 403 || errorData.detail === 'email_not_confirmed') {
+        return { error: 'Confirme seu e-mail antes de entrar' };
       }
-    } catch (e) {
-      console.error("Subscription check failed", e);
+      return { error: 'Credenciais inválidas' };
     }
 
-    redirect('/admin/dashboard');
-
-  } catch (error) {
-    console.error('Backend Login Error:', error);
+    data = await response.json();
+  } catch {
     return { error: 'Erro ao conectar com o servidor de autenticação' };
   }
+
+  if (!data.user?.id || !data.access_token) {
+    return { error: 'Erro ao processar login no servidor' };
+  }
+
+  const cookieStore = await cookies();
+  const session = await getIronSession<SessionData>(cookieStore, sessionOptions);
+  session.userId = data.user.id;
+  session.role = data.user.role ?? undefined;
+  session.restaurantId = data.user.restaurant_id ?? undefined;
+  session.accessToken = data.access_token;
+  session.refreshToken = data.refresh_token;
+  await session.save();
+
+  redirect('/admin/dashboard');
+}
+
+export async function logoutAction() {
+  const cookieStore = await cookies();
+  const session = await getIronSession<SessionData>(cookieStore, sessionOptions);
+
+  if (session.accessToken) {
+    try {
+      await fetch(`${backendUrl()}/auth/logout`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${session.accessToken}` },
+        cache: 'no-store',
+      });
+    } catch {
+      // Sessao local e destruida de qualquer forma.
+    }
+  }
+
+  session.destroy();
+  redirect('/admin/login');
 }
 
 export async function forgotPasswordAction(formData: FormData) {
   const email = formData.get('email') as string;
   if (!email) return { error: 'Informe seu email' };
 
-  const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
   try {
-    const response = await fetch(`${backendUrl}/api/v1/auth/forgot-password`, {
+    const response = await fetch(`${backendUrl()}/auth/forgot-password`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email }),
+      cache: 'no-store',
     });
     if (!response.ok) return { error: 'Erro ao enviar email de recuperação' };
     return { success: true };
@@ -89,14 +106,16 @@ export async function forgotPasswordAction(formData: FormData) {
 
 export async function resetPasswordAction(formData: FormData) {
   const password = formData.get('password') as string;
-  if (!password || password.length < 6) return { error: 'A senha deve ter no mínimo 6 caracteres' };
+  if (!password || password.length < 8) {
+    return { error: 'A senha deve ter no mínimo 8 caracteres' };
+  }
 
-  const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
   try {
-    const response = await fetch(`${backendUrl}/api/v1/auth/reset-password`, {
+    const response = await fetch(`${backendUrl()}/auth/reset-password`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ password }),
+      cache: 'no-store',
     });
     if (!response.ok) return { error: 'Erro ao redefinir senha' };
     return { success: true };
