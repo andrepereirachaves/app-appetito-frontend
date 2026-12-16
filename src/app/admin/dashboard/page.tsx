@@ -142,14 +142,14 @@ export default function DashboardPage() {
   const [loading, setLoading] = React.useState(true);
   const [lastUpdated, setLastUpdated] = React.useState<string>('');
 
-  const [subStatus, setSubStatus] = React.useState<{ status: string; days_remaining: number | null; is_expired: boolean; trial_end: string | null } | null>(null);
+  const [subStatus, setSubStatus] = React.useState<{ status: string; trial_end: string | null; past_due_since: string | null } | null>(null);
 
   const loadMetrics = React.useCallback(async () => {
     try {
       const [financeRes, customersRes, subRes] = await Promise.all([
         fetch('/api/proxy/finance/summary?period=today'),
         fetch('/api/proxy/customers'),
-        fetch('/api/proxy/plans/subscriptions/status'),
+        fetch('/api/proxy/subscriptions/status'),
       ]);
       if (financeRes.ok) setSummary(await financeRes.json());
       if (customersRes.ok) setTotalCustomers((await customersRes.json()).length);
@@ -286,13 +286,13 @@ export default function DashboardPage() {
       </div>
 
       {/* ── Trial Banner ── */}
-      {subStatus && subStatus.status === 'trial' && !subStatus.is_expired && subStatus.days_remaining !== null && subStatus.days_remaining <= 5 && (
+      {subStatus?.status === 'trialing' && subStatus.trial_end && (new Date(subStatus.trial_end).getTime() - Date.now()) <= 5 * 24 * 60 * 60 * 1000 && (new Date(subStatus.trial_end).getTime() - Date.now()) >= 0 && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0" />
             <div>
               <p className="text-sm font-semibold text-amber-800">
-                Seu período de teste termina em {subStatus.days_remaining} dia(s)
+                Seu período de teste termina em {new Date(subStatus.trial_end).toLocaleDateString('pt-BR')}
               </p>
               <p className="text-xs text-amber-600 mt-0.5">
                 Escolha um plano para não perder o acesso ao sistema.
@@ -308,16 +308,16 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {subStatus?.is_expired && (
+      {subStatus?.status === 'past_due' && (
         <div className="rounded-xl border border-red-200 bg-red-50 p-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <AlertTriangle className="h-5 w-5 text-red-500 shrink-0" />
             <div>
               <p className="text-sm font-semibold text-red-800">
-                Seu período de teste expirou
+                Há uma cobrança da assinatura em atraso
               </p>
               <p className="text-xs text-red-600 mt-0.5">
-                Escolha um plano para continuar usando o sistema.
+                Regularize o pagamento para evitar a suspensão do serviço.
               </p>
             </div>
           </div>
@@ -325,8 +325,14 @@ export default function DashboardPage() {
             href="/admin/settings/account/plans"
             className="text-xs font-bold text-red-800 hover:text-red-600 underline shrink-0 ml-4"
           >
-            Escolher plano
+            Ver cobrança
           </Link>
+        </div>
+      )}
+
+      {subStatus?.status === 'suspended' && (
+        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm font-semibold text-red-900">
+          Sua assinatura está suspensa por inadimplência. Acesse Planos para consultar o status e as cobranças.
         </div>
       )}
 

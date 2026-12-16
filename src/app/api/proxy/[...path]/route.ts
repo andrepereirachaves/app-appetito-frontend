@@ -73,6 +73,11 @@ async function proxy(request: NextRequest, { params }: { params: { path: string[
   if (pathSegments[0] === 'internal' && pathSegments[1] === 'ifood' && session.accessToken) {
     headers.set('Authorization', `Bearer ${session.accessToken}`);
   }
+  // Subscription mutations and status are admin-only in the nucleus. The
+  // encrypted session token stays on this server-to-server request.
+  if (pathSegments[0] === 'subscriptions' && session.accessToken) {
+    headers.set('Authorization', `Bearer ${session.accessToken}`);
+  }
   // Authorize the X-User-Id fallback so the backend can accept it.
   if (PROXY_SECRET) {
     headers.set('X-Proxy-Secret', PROXY_SECRET);
