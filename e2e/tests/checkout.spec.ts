@@ -1,17 +1,13 @@
 import { test, expect } from '@playwright/test';
-import { buildCatalogMock } from '../fixtures/catalog-mock';
+import { addCatalogProductToCart, mockCatalogRoutes } from '../fixtures/catalog-mock';
 
 test.describe('Checkout (06-checkout.feature)', () => {
   test.beforeEach(async ({ page }) => {
-    await page.route('**/api/catalog/e2e-test', async (route) => {
-      await route.fulfill({ json: buildCatalogMock() });
-    });
+    await mockCatalogRoutes(page);
     await page.goto('/e2e-test');
     await page.waitForSelector('h1');
 
-    const addButton = page.locator('button:has-text("+")').first();
-    await addButton.click();
-    await page.waitForTimeout(300);
+    await addCatalogProductToCart(page);
 
     await page.goto('/e2e-test/checkout');
     await page.waitForTimeout(500);
@@ -37,8 +33,8 @@ test.describe('Checkout (06-checkout.feature)', () => {
   });
 
   test('confirma pedido com dados válidos', async ({ page }) => {
-    await page.route('**/orders/checkout', async (route) => {
-      await route.fulfill({ json: { id: 'order-123', status: 'received' } });
+    await page.route('**/api/proxy/orders/public/checkout', async (route) => {
+      await route.fulfill({ json: { order: { id: 'order-123', status: 'received' } } });
     });
 
     const nameInput = page.locator('input[placeholder*="Nome"]');

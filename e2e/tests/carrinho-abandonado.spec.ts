@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { buildCatalogMock } from '../fixtures/catalog-mock';
+import { addCatalogProductToCart, mockCatalogRoutes } from '../fixtures/catalog-mock';
 
 test.describe('Carrinho Abandonado (05-carrinho-abandonado.feature)', () => {
   test.beforeEach(async ({ page }) => {
@@ -13,17 +13,13 @@ test.describe('Carrinho Abandonado (05-carrinho-abandonado.feature)', () => {
       });
     });
 
-    await page.route('**/api/catalog/e2e-test', async (route) => {
-      await route.fulfill({ json: buildCatalogMock() });
-    });
+    await mockCatalogRoutes(page);
     await page.goto('/e2e-test');
     await page.waitForSelector('h1');
   });
 
   test('flag de carrinho abandonado é salva no localStorage', async ({ page }) => {
-    const addButton = page.locator('button:has-text("+")').first();
-    await addButton.click();
-    await page.waitForTimeout(300);
+    await addCatalogProductToCart(page);
 
     // Wait 5 seconds + some buffer (the code uses 5 min in production,
     // but for testing we advance time manually)
@@ -61,9 +57,7 @@ test.describe('Carrinho Abandonado (05-carrinho-abandonado.feature)', () => {
     });
 
     // Add item and go to checkout
-    const addButton = page.locator('button:has-text("+")').first();
-    await addButton.click();
-    await page.waitForTimeout(300);
+    await addCatalogProductToCart(page);
     await page.goto('/e2e-test/checkout');
     await page.waitForTimeout(500);
 
