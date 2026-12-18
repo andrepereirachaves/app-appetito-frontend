@@ -24,8 +24,8 @@ export default function BoosterPage() {
       try {
         const res = await fetch('/api/proxy/catalog/products');
         if (res.ok) {
-          const data = await res.json();
-          setProducts(data.filter((p: any) => !p.deleted_at));
+          const data = (await res.json()) as Array<Product & { deleted_at?: string | null }>;
+          setProducts(data.filter((p) => !p.deleted_at));
         }
       } catch {
         /* ignore */
@@ -93,8 +93,8 @@ export default function BoosterPage() {
         onSuccess={() => {
           fetch('/api/proxy/catalog/products')
             .then((r) => r.ok && r.json())
-            .then((data) => {
-              if (data) setProducts(data.filter((p: any) => !p.deleted_at));
+            .then((data: Array<Product & { deleted_at?: string | null }> | undefined) => {
+              if (data) setProducts(data.filter((p) => !p.deleted_at));
             })
             .catch(() => {});
         }}

@@ -61,8 +61,8 @@ function WaiterModal({
         const patch = await fetch('/api/proxy/settings/restaurant');
         if (patch.ok) {
           const current = await patch.json();
-          const waiters = current?.config_json?.waiters ?? [];
-          const idx = waiters.findIndex((w: any) => w.id === waiter.id);
+          const waiters: Array<{ id: string } & Partial<Waiter>> = current?.config_json?.waiters ?? [];
+          const idx = waiters.findIndex((w) => w.id === waiter.id);
           const updated = { id: waiter.id, name, phone, pin_code: pinCode, active: true };
           if (idx >= 0) waiters[idx] = updated;
           else waiters.push(updated);

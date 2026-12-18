@@ -67,7 +67,10 @@ export default function SettingsPage() {
     setSettings((prev) => ({ ...prev, [field]: value }));
   };
 
-  const handleConfigChange = (field: keyof RestaurantSettings['config_json'], value: any) => {
+  function handleConfigChange<K extends keyof RestaurantSettings['config_json']>(
+    field: K,
+    value: RestaurantSettings['config_json'][K],
+  ) {
     setSettings((prev) => ({
       ...prev,
       config_json: { ...prev.config_json, [field]: value },
@@ -122,17 +125,17 @@ export default function SettingsPage() {
 
       {/* Tabs */}
       <div className="flex gap-2 mb-8 border-b border-border-subtle pb-px">
-        {[
+        {([
           { id: 'general', label: 'Geral', icon: Store },
           { id: 'logistics', label: 'Logística', icon: Truck },
           { id: 'hours', label: 'Horários', icon: Clock },
-        ].map((tab) => {
+        ] as const).map((tab) => {
           const isActive = activeTab === tab.id;
           const Icon = tab.icon;
           return (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-6 py-3 border-b-2 font-semibold text-sm transition-colors ${
                 isActive
                   ? 'border-action-primary text-action-primary bg-action-primary/5'

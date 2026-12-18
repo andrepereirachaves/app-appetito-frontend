@@ -45,7 +45,10 @@ interface IntegrationConfig {
   fields: Record<string, string>;
 }
 
-const INTEGRATION_DEFS: Record<string, { fields: FieldDef[]; icon: any; color: string }> = {
+const INTEGRATION_DEFS: Record<
+  string,
+  { fields: FieldDef[]; icon: React.ComponentType<{ className?: string }>; color: string }
+> = {
   whatsapp_zapi: {
     icon: MessageCircle,
     color: 'text-status-success',
@@ -148,7 +151,7 @@ function IntegrationCard({
   onToggle,
 }: {
   config: IntegrationConfig;
-  onChange: (field: string, value: any) => void;
+  onChange: (field: 'fields' | 'environment', value: IntegrationConfig['fields' | 'environment']) => void;
   onToggle: () => void;
 }) {
   const def = INTEGRATION_DEFS[config.id];
@@ -247,11 +250,11 @@ export default function IntegrationsPage() {
         const res = await fetch('/api/proxy/settings/restaurant');
         if (!res.ok) throw new Error('Falha ao carregar');
         const data = await res.json();
-        const stored = data?.config_json?.integrations;
+        const stored = data?.config_json?.integrations as IntegrationConfig[] | undefined;
         if (stored?.length) {
           setIntegrations((prev) =>
             prev.map((d) => {
-              const found = stored.find((s: any) => s.id === d.id);
+              const found = stored.find((s) => s.id === d.id);
               return found
                 ? { ...d, enabled: found.enabled ?? false, environment: found.environment ?? d.environment, fields: found.fields ?? {} }
                 : d;
@@ -267,9 +270,13 @@ export default function IntegrationsPage() {
     fetchData();
   }, [showToast]);
 
-  function updateIntegration(id: string, field: keyof IntegrationConfig | string, value: any) {
+  function updateIntegration(
+    id: string,
+    field: keyof IntegrationConfig,
+    value: IntegrationConfig[keyof IntegrationConfig],
+  ) {
     setIntegrations((prev) =>
-      prev.map((i) => (i.id === id ? { ...i, [field]: value } : i)),
+      prev.map((i) => (i.id === id ? ({ ...i, [field]: value } as IntegrationConfig) : i)),
     );
   }
 

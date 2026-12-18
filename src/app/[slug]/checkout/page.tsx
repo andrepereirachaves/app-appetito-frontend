@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { useRouter } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import {
   ArrowLeft,
   ShoppingCart,
@@ -12,7 +12,6 @@ import {
   Loader2,
   MapPin,
   Tag,
-  Percent,
   AlertCircle,
 } from 'lucide-react';
 import { CartItem } from '@/types/order';
@@ -84,7 +83,8 @@ function buildWhatsappMessage(
   );
 }
 
-export default function CheckoutPage({ params }: { params: { slug: string } }) {
+export default function CheckoutPage() {
+  const params = useParams<{ slug: string }>();
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);

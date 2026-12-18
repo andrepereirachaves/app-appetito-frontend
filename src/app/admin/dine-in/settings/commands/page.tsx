@@ -72,7 +72,7 @@ export default function CommandsSettingsPage() {
     setSettings((prev) => ({ ...prev, [key]: value }));
   }
 
-  function updateType(id: string, field: keyof CommandType, value: any) {
+  function updateType<K extends keyof CommandType>(id: string, field: K, value: CommandType[K]) {
     setSettings((prev) => ({
       ...prev,
       command_types: prev.command_types.map((t) => (t.id === id ? { ...t, [field]: value } : t)),

@@ -10,6 +10,7 @@ import {
   MessageCircle, Smartphone, Globe, Store,
 } from 'lucide-react';
 import NewOrderModal from '@/components/ui/new-order-modal';
+import Link from 'next/link';
 
 const SOURCE_CONFIG = {
   whatsapp: { label: 'WhatsApp', icon: <MessageCircle className="h-3 w-3" />, color: 'text-green-700', bg: 'bg-green-100' },
@@ -179,7 +180,7 @@ function OrderCard({
           {ifoodMode === 'local' ? (
             <p className="rounded-radius-md bg-amber-50 p-2 text-xs text-amber-900">Este pedido é gerenciado no aplicativo local. Comandos do iFood não são enviados pelo painel.</p>
           ) : ifoodMode !== 'centralized' ? (
-            <p className="rounded-radius-md bg-amber-50 p-2 text-xs text-amber-900">Configure o vínculo iFood para habilitar os comandos. <a className="font-bold underline" href="/admin/settings/integrations/ifood">Abrir configuração</a></p>
+            <p className="rounded-radius-md bg-amber-50 p-2 text-xs text-amber-900">Configure o vínculo iFood para habilitar os comandos. <Link className="font-bold underline" href="/admin/settings/integrations/ifood">Abrir configuração</Link></p>
           ) : (
             <div className="grid grid-cols-2 gap-2">
               {canConfirmIfood && <button type="button" disabled={ifoodBusy} onClick={() => onIfoodAction(order, 'confirm')} className="min-h-10 rounded-radius-md bg-red-600 px-2 text-xs font-bold text-white disabled:opacity-50">{ifoodBusy ? 'Enviando…' : 'Confirmar iFood'}</button>}

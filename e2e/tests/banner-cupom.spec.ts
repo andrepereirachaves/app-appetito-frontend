@@ -54,7 +54,7 @@ test.describe('Cupom no Checkout', () => {
     await aplicarBtn.click();
     await page.waitForTimeout(500);
 
-    await expect(page.locator('text=Aplicado')).toBeVisible();
+    await expect(page.getByText(/Desconto de .* aplicado!/)).toBeVisible();
   });
 
   test('exibe erro para cupom inválido', async ({ page }) => {
@@ -69,7 +69,7 @@ test.describe('Cupom no Checkout', () => {
     await aplicarBtn.click();
     await page.waitForTimeout(500);
 
-    await expect(page.locator('text=erro')).toBeVisible();
+    await expect(page.getByText('Cupom não encontrado', { exact: true })).toBeVisible();
   });
 
   test('exibe erro para cupom expirado', async ({ page }) => {
@@ -84,6 +84,6 @@ test.describe('Cupom no Checkout', () => {
     await aplicarBtn.click();
     await page.waitForTimeout(500);
 
-    await expect(page.locator('text=expirou')).toBeVisible();
+    await expect(page.getByText('Cupom expirado', { exact: true })).toBeVisible();
   });
 });

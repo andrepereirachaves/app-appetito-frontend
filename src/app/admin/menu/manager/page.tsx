@@ -127,8 +127,8 @@ export default function MenuManagerPage() {
       if (!res.ok) throw new Error('Falha ao excluir produto.');
       toast.success(`"${product.name}" excluído com sucesso.`);
       fetchData();
-    } catch (err: any) {
-      toast.error(err.message || 'Erro ao excluir produto.');
+    } catch (err: unknown) {
+      toast.error((err instanceof Error ? err.message : null) || 'Erro ao excluir produto.');
     }
   };
 
@@ -144,8 +144,8 @@ export default function MenuManagerPage() {
       if (!res.ok) throw new Error('Falha ao excluir categoria.');
       toast.success(`Categoria "${category.name}" excluída com sucesso.`);
       fetchData();
-    } catch (err: any) {
-      toast.error(err.message || 'Erro ao excluir categoria.');
+    } catch (err: unknown) {
+      toast.error((err instanceof Error ? err.message : null) || 'Erro ao excluir categoria.');
     }
   };
 

@@ -71,8 +71,8 @@ export default function ImportCatalogModal({
       toast.success(data.message || 'Cardápio importado com sucesso!');
       if (onSuccess) onSuccess();
       onClose();
-    } catch (error: any) {
-      toast.error(error.message || 'Erro inesperado');
+    } catch (error: unknown) {
+      toast.error((error instanceof Error ? error.message : null) || 'Erro inesperado');
     } finally {
       setLoading(false);
     }

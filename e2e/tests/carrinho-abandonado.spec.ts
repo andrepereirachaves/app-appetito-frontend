@@ -3,16 +3,6 @@ import { addCatalogProductToCart, mockCatalogRoutes } from '../fixtures/catalog-
 
 test.describe('Carrinho Abandonado (05-carrinho-abandonado.feature)', () => {
   test.beforeEach(async ({ page }) => {
-    // Clear localStorage before each test
-    await page.addInitScript(() => {
-      const keys = Object.keys(localStorage);
-      keys.forEach((k) => {
-        if (k.startsWith('cart-') || k.startsWith('abandoned-cart-')) {
-          localStorage.removeItem(k);
-        }
-      });
-    });
-
     await mockCatalogRoutes(page);
     await page.goto('/e2e-test');
     await page.waitForSelector('h1');
@@ -49,10 +39,8 @@ test.describe('Carrinho Abandonado (05-carrinho-abandonado.feature)', () => {
       localStorage.setItem('abandoned-cart-e2e-test', 'true');
     });
 
-    // Mock the abandoned cart API call
-    let apiCalled = false;
+    // Mock the abandoned cart API call and observe its request.
     await page.route('**/abandoned-cart/remind', async (route) => {
-      apiCalled = true;
       await route.fulfill({ json: { status: 'sent' } });
     });
 
@@ -62,13 +50,11 @@ test.describe('Carrinho Abandonado (05-carrinho-abandonado.feature)', () => {
     await page.waitForTimeout(500);
 
     // Fill the phone field
-    const phoneInput = page.locator('input[placeholder*="Telefone"]');
+    const phoneInput = page.getByLabel('Telefone (WhatsApp)');
+    const remindRequest = page.waitForRequest((request) => request.url().includes('abandoned-cart/remind'));
     await phoneInput.fill('11999998888');
-    await page.waitForTimeout(300);
-
-    // Focus out to trigger the abandoned cart check
-    await page.locator('h2').first().click();
-    await page.waitForTimeout(500);
+    await phoneInput.press('Tab');
+    await remindRequest;
 
     const flag = await page.evaluate(() => localStorage.getItem('abandoned-cart-e2e-test'));
     expect(flag).toBeNull();

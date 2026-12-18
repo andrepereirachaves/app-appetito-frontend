@@ -6,7 +6,8 @@ import { getBackendUrl } from '@/lib/backend-url';
  * Não exige sessão — qualquer visitante pode acessar.
  * O BACKEND_URL é uma variável servidor (sem NEXT_PUBLIC_) para não expor o backend ao browser.
  */
-export async function GET(_req: NextRequest, { params }: { params: { slug: string } }) {
+export async function GET(_req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   const backendUrl = getBackendUrl();
   if (!backendUrl) {
     return NextResponse.json({ error: 'Backend unavailable' }, { status: 503 });
@@ -14,7 +15,7 @@ export async function GET(_req: NextRequest, { params }: { params: { slug: strin
 
   try {
     const res = await fetch(
-      `${backendUrl}/api/v1/catalog/public/${encodeURIComponent(params.slug)}`,
+      `${backendUrl}/api/v1/catalog/public/${encodeURIComponent(slug)}`,
       { next: { revalidate: 30 } }, // cache 30s no edge
     );
 

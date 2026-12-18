@@ -14,15 +14,15 @@ test.describe('Produtos (02-produtos.feature)', () => {
 
     await expect(page.getByText('Promo', { exact: true }).first()).toBeVisible();
 
-    const precoOriginal = page.locator('text=R$ 25,00');
+    const precoOriginal = page.getByText('R$ 25,00', { exact: true }).first();
     await expect(precoOriginal).toBeVisible();
 
-    const precoPromo = page.locator('text=R$ 15,00');
+    const precoPromo = page.getByText('R$ 15,00', { exact: true }).first();
     await expect(precoPromo).toBeVisible();
   });
 
   test('produto sem promoção exibe apenas preço normal', async ({ page }) => {
-    await expect(page.locator('text=X-Bacon')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'X-Bacon', exact: true })).toBeVisible();
 
     const badgePromo = page.getByText('Promo', { exact: true });
     const count = await badgePromo.count();

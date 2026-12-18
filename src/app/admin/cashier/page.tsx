@@ -21,7 +21,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { useToast } from '../settings/_shared';
 import { cn } from '@/lib/utils';
-import { Product, Category, CartItem, ProductOptions, AddonOption } from '@/types/order';
+import { Product, Category, CartItem, ProductOptions, AddonOption, Order } from '@/types/order';
 import ProductOptionsModal from '@/components/ui/product-options-modal';
 
 // ─── Close Table Modal ──────────────────────────────────────────────────────
@@ -41,7 +41,7 @@ function CloseTableModal({
   onSuccess: () => void;
 }) {
   const [loading, setLoading] = useState(true);
-  const [billData, setBillData] = useState<{ total_bill_cents: number; orders: any[] } | null>(
+  const [billData, setBillData] = useState<{ total_bill_cents: number; orders: Order[] } | null>(
     null,
   );
   const [paymentMethod, setPaymentMethod] = useState<string>('pix');
@@ -248,7 +248,7 @@ function POSCashierPage() {
   const [tableBillLoading, setTableBillLoading] = useState(false);
   const [tableBillData, setTableBillData] = useState<{
     total_bill_cents: number;
-    orders: any[];
+    orders: Order[];
   } | null>(null);
 
   const { show: showToast } = useToast();
@@ -258,9 +258,9 @@ function POSCashierPage() {
   // ─── Initial Params ───
   useEffect(() => {
     const tid = searchParams.get('tableId');
-    const type = searchParams.get('type') as any;
+    const type = searchParams.get('type');
     if (tid) setSelectedTableId(tid);
-    if (type && ['pickup', 'dine_in', 'delivery'].includes(type)) setOrderType(type);
+    if (type === 'pickup' || type === 'dine_in' || type === 'delivery') setOrderType(type);
   }, [searchParams]);
 
   // ─── Fetch Existing Table Orders ───
@@ -659,7 +659,7 @@ function POSCashierPage() {
               </div>
               {tableBillData.orders.map((order) => (
                 <div key={order.id} className="flex flex-col gap-1">
-                  {order.order_items.map((item: any) => (
+                  {order.order_items.map((item) => (
                     <div
                       key={item.id}
                       className="bg-surface-subtle p-space-2 rounded-radius-md border border-border-default flex flex-col gap-1 opacity-80"
@@ -678,7 +678,7 @@ function POSCashierPage() {
                           (item.options.addons && item.options.addons.length > 0)) && (
                           <div className="text-xs text-text-muted">
                             {item.options.size && <div>Tamanho: {item.options.size}</div>}
-                            {item.options.addons?.map((opt: any, i: number) => (
+                            {item.options.addons?.map((opt, i) => (
                               <div key={i}>+ {opt.name}</div>
                             ))}
                           </div>

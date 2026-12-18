@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { sealData } from 'iron-session';
 
-const sessionPassword = process.env.SESSION_SECRET || 'ifood-e2e-session-secret-32-chars-minimum';
+const sessionPassword = 'test-only-session-secret-with-more-than-32-characters';
 const externalOrderId = 'ifood-order-77';
 
 async function setAdminSession(page: Page) {

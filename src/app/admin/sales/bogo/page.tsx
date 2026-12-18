@@ -77,7 +77,11 @@ export default function BogoPage() {
     setPromotions((prev) => prev.filter((p) => p.id !== id));
   }
 
-  function updatePromotion(id: string, field: keyof BogoPromotion, value: any) {
+  function updatePromotion<K extends keyof BogoPromotion>(
+    id: string,
+    field: K,
+    value: BogoPromotion[K],
+  ) {
     setPromotions((prev) => prev.map((p) => (p.id === id ? { ...p, [field]: value } : p)));
   }
 

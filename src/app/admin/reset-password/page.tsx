@@ -39,7 +39,6 @@ export default function ResetPasswordPage() {
   useEffect(() => {
     const hashParams = new URLSearchParams(window.location.hash.replace('#', '?'));
     const accessToken = hashParams.get('access_token');
-    const refreshToken = hashParams.get('refresh_token');
     const type = hashParams.get('type');
 
     if (type === 'recovery' && accessToken) {

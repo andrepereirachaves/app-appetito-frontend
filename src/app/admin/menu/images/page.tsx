@@ -95,8 +95,10 @@ export default function MenuImagesPage() {
         prev.map((p) => (p.id === productId ? { ...p, image_url: imageUrl } : p)),
       );
       toast.success('Imagem atualizada com sucesso!', { id: `upload-${productId}` });
-    } catch (error: any) {
-      toast.error(error.message || 'Erro inesperado', { id: `upload-${productId}` });
+    } catch (error: unknown) {
+      toast.error((error instanceof Error ? error.message : null) || 'Erro inesperado', {
+        id: `upload-${productId}`,
+      });
     }
   };
 
@@ -114,8 +116,10 @@ export default function MenuImagesPage() {
 
       setProducts((prev) => prev.map((p) => (p.id === productId ? { ...p, image_url: null } : p)));
       toast.success('Imagem removida com sucesso!', { id: `remove-${productId}` });
-    } catch (error: any) {
-      toast.error(error.message || 'Erro inesperado', { id: `remove-${productId}` });
+    } catch (error: unknown) {
+      toast.error((error instanceof Error ? error.message : null) || 'Erro inesperado', {
+        id: `remove-${productId}`,
+      });
     }
   };
 

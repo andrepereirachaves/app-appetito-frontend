@@ -8,12 +8,12 @@ export function buildCatalogMock(overrides?: Record<string, unknown>) {
       id: RESTAURANT_ID,
       slug: 'e2e-test',
       name: 'E2E Test Restaurant',
-      logo_url: 'https://picsum.photos/200',
-      cover_url: 'https://picsum.photos/800/400',
+      logo_url: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"%3E%3C/svg%3E',
+      cover_url: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"%3E%3C/svg%3E',
       config_json: {
         accent_color: '#FF6B35',
-        logo_url: 'https://picsum.photos/200',
-        cover_url: 'https://picsum.photos/800/400',
+        logo_url: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"%3E%3C/svg%3E',
+        cover_url: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"%3E%3C/svg%3E',
         business_hours: {
           mon: { open: '00:00', close: '23:59' },
           tue: { open: '00:00', close: '23:59' },
@@ -52,7 +52,7 @@ export function buildCatalogMock(overrides?: Record<string, unknown>) {
         promotional_price_cents: 1500,
         is_out_of_stock: false,
         orders_count: 10,
-        image_url: 'https://picsum.photos/400',
+        image_url: null,
         sizes: [],
         option_groups: [],
         availability: [],
@@ -129,6 +129,12 @@ import type { Page } from '@playwright/test';
 
 
 export async function mockCatalogRoutes(page: Page, mock = buildCatalogMock()) {
+  await page.route('**/*', (route) => {
+    if (route.request().resourceType() === 'image' && new URL(route.request().url()).origin !== 'http://localhost:3000') {
+      return route.fulfill({ status: 204, body: '' });
+    }
+    return route.continue();
+  });
   await page.route('**/api/catalog/e2e-test', (route) => route.fulfill({ json: mock }));
   await page.route('**/api/proxy/catalog/products/**/complex-data', (route) => route.fulfill({
     json: { sizes: [], option_groups: [] },
@@ -137,5 +143,5 @@ export async function mockCatalogRoutes(page: Page, mock = buildCatalogMock()) {
 
 export async function addCatalogProductToCart(page: Page, productName = 'X-Tudo') {
   await page.getByRole('button', { name: `Adicionar ${productName}`, exact: true }).click();
-  await page.getByRole('button', { name: /Ver carrinho/ }).waitFor({ state: 'visible' });
+  await page.getByRole('button', { name: 'Abrir carrinho' }).waitFor({ state: 'visible' });
 }

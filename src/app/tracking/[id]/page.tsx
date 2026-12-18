@@ -14,7 +14,7 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -91,7 +91,8 @@ const STATUS_ORDER_LOCAL: OrderStatus[] = ['new', 'preparing', 'ready', 'finishe
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
-export default function TrackingPage({ params }: { params: { id: string } }) {
+export default function TrackingPage() {
+  const params = useParams<{ id: string }>();
   const router = useRouter();
   const searchParams = useSearchParams();
   const slug = searchParams.get('slug');

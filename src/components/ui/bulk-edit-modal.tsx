@@ -101,8 +101,8 @@ export default function BulkEditModal({
       toast.success(data.message || `${selectedIds.length} produtos atualizados com sucesso!`);
       if (onSuccess) onSuccess();
       onClose();
-    } catch (error: any) {
-      toast.error(error.message || 'Erro inesperado.');
+    } catch (error: unknown) {
+      toast.error((error instanceof Error ? error.message : null) || 'Erro inesperado.');
     } finally {
       setLoading(false);
     }

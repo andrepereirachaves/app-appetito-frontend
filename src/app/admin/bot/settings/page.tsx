@@ -73,7 +73,11 @@ const HamburgerSodaIcon = ({ className }: { className?: string }) => (
 function playAudioTone(soundName: 'som1' | 'som2' | 'none') {
   if (soundName === 'none') return;
   try {
-    const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+    const AudioContextCtor =
+      window.AudioContext ||
+      (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioContextCtor) return;
+    const audioCtx = new AudioContextCtor();
     const oscillator = audioCtx.createOscillator();
     const gainNode = audioCtx.createGain();
 
@@ -209,7 +213,8 @@ export default function BotSettingsPage() {
               sab: { url: '', description: '' },
             };
             const daysList = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
-            data.promo_images.forEach((item: any, idx: number) => {
+            const promoImages = data.promo_images as Array<{ url?: string; description?: string }>;
+            promoImages.forEach((item, idx) => {
               if (daysList[idx]) {
                 mapping[daysList[idx]] = {
                   url: item.url || '',

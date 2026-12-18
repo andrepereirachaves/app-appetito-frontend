@@ -16,11 +16,11 @@ const CARTAODIGITAL_URL = cleanUrl(process.env.CARTAODIGITAL_API_URL);
 // Shared secret used to authorize the X-User-Id fallback header on the backend.
 const PROXY_SECRET = process.env.INTERNAL_PROXY_SECRET || '';
 
-async function proxy(request: NextRequest, { params }: { params: { path: string[] } }) {
+async function proxy(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   // Initialize empty NextResponse just for getIronSession compatibility
   const res = new NextResponse();
   const session = await getIronSession<SessionData>(request, res, sessionOptions);
-  const pathSegments = params.path;
+  const { path: pathSegments } = await params;
   const pathParams = pathSegments.join('/');
 
   // --- Smart Routing for AI Microservices ---
