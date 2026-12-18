@@ -54,8 +54,8 @@ export default function CatalogEnhancerModal({
       const data = await res.json();
       setSuggestions(data.suggestions || []);
       setAnalyzed(true);
-    } catch (error: any) {
-      toast.error(error.message || 'Erro inesperado');
+    } catch (error: unknown) {
+      toast.error((error instanceof Error ? error.message : null) || 'Erro inesperado');
     } finally {
       setLoading(false);
     }
@@ -80,8 +80,8 @@ export default function CatalogEnhancerModal({
       toast.success(`✨ "${suggestion.suggestedName}" aplicado com sucesso!`);
       setSuggestions((prev) => prev.filter((s) => s.id !== suggestion.id));
       if (onSuccess) onSuccess();
-    } catch (error: any) {
-      toast.error(error.message || 'Erro ao aplicar sugestão.');
+    } catch (error: unknown) {
+      toast.error((error instanceof Error ? error.message : null) || 'Erro ao aplicar sugestão.');
     }
   };
 

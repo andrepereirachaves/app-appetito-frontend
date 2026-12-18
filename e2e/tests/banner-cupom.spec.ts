@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { buildCatalogMock } from '../fixtures/catalog-mock';
+import { addCatalogProductToCart, buildCatalogMock, mockCatalogRoutes } from '../fixtures/catalog-mock';
 import {
   MOCK_COUPON_VALID,
   MOCK_COUPON_EXPIRED,
@@ -9,9 +9,7 @@ import {
 
 test.describe('Banner Promocional e Cupom (04-banner-cupom.feature)', () => {
   test.beforeEach(async ({ page }) => {
-    await page.route('**/api/catalog/e2e-test', async (route) => {
-      await route.fulfill({ json: buildCatalogMock() });
-    });
+    await mockCatalogRoutes(page);
   });
 
   test('banner promocional ativo é exibido', async ({ page }) => {
@@ -24,9 +22,7 @@ test.describe('Banner Promocional e Cupom (04-banner-cupom.feature)', () => {
     const mock = buildCatalogMock();
     mock.restaurant.config_json.promo_banner.active = false;
 
-    await page.route('**/api/catalog/e2e-test', async (route) => {
-      await route.fulfill({ json: mock });
-    });
+    await mockCatalogRoutes(page, mock);
     await page.goto('/e2e-test');
 
     const banner = page.locator('text=Compre 1 leve 2');
@@ -36,15 +32,11 @@ test.describe('Banner Promocional e Cupom (04-banner-cupom.feature)', () => {
 
 test.describe('Cupom no Checkout', () => {
   test.beforeEach(async ({ page }) => {
-    await page.route('**/api/catalog/e2e-test', async (route) => {
-      await route.fulfill({ json: buildCatalogMock() });
-    });
+    await mockCatalogRoutes(page);
     await page.goto('/e2e-test');
     await page.waitForSelector('h1');
 
-    const addButton = page.locator('button:has-text("+")').first();
-    await addButton.click();
-    await page.waitForTimeout(300);
+    await addCatalogProductToCart(page);
 
     await page.goto('/e2e-test/checkout');
     await page.waitForTimeout(500);
@@ -62,7 +54,7 @@ test.describe('Cupom no Checkout', () => {
     await aplicarBtn.click();
     await page.waitForTimeout(500);
 
-    await expect(page.locator('text=Aplicado')).toBeVisible();
+    await expect(page.getByText(/Desconto de .* aplicado!/)).toBeVisible();
   });
 
   test('exibe erro para cupom inválido', async ({ page }) => {
@@ -77,7 +69,7 @@ test.describe('Cupom no Checkout', () => {
     await aplicarBtn.click();
     await page.waitForTimeout(500);
 
-    await expect(page.locator('text=erro')).toBeVisible();
+    await expect(page.getByText('Cupom não encontrado', { exact: true })).toBeVisible();
   });
 
   test('exibe erro para cupom expirado', async ({ page }) => {
@@ -92,6 +84,6 @@ test.describe('Cupom no Checkout', () => {
     await aplicarBtn.click();
     await page.waitForTimeout(500);
 
-    await expect(page.locator('text=expirou')).toBeVisible();
+    await expect(page.getByText('Cupom expirado', { exact: true })).toBeVisible();
   });
 });

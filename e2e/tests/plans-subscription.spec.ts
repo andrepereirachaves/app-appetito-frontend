@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { sealData } from 'iron-session';
 
-const sessionPassword = process.env.SESSION_SECRET || 'plans-e2e-session-secret-with-at-least-32-characters';
+const sessionPassword = 'test-only-session-secret-with-more-than-32-characters';
 const plans = {
   plans: [
     { code: 'basic', name: 'Básico', amount_cents: 5900, currency: 'brl' },

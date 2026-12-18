@@ -83,7 +83,7 @@ export default function PrinterSettingsPage() {
     setPrinters((prev) => prev.filter((p) => p.id !== id));
   }
 
-  function updatePrinter(id: string, field: keyof PrinterConfig, value: any) {
+  function updatePrinter<K extends keyof PrinterConfig>(id: string, field: K, value: PrinterConfig[K]) {
     setPrinters((prev) => prev.map((p) => (p.id === id ? { ...p, [field]: value } : p)));
   }
 

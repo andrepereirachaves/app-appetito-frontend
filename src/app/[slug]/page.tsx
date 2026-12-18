@@ -4,7 +4,7 @@ import * as React from 'react';
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { Product } from '@/components/ui/product-card';
 import { ProductOptions, CartItem } from '@/types/order';
-import { useRouter } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import {
   Search,
   X,
@@ -20,7 +20,6 @@ import {
   MapPin,
   Phone,
   Share2,
-  ChevronLeft,
 } from 'lucide-react';
 import ChatWidget from '@/components/chat-widget';
 import ProductOptionsModal from '@/components/ui/product-options-modal';
@@ -308,8 +307,6 @@ function ProductRow({ product, onAdd }: { product: Product; onAdd: (p: Product) 
 // ─── Featured Product Card ─────────────────────────────────────────────────────
 
 function FeaturedCard({ product, onClick }: { product: Product; onClick: () => void }) {
-  const hasPromo = product.promotional_price_cents != null && product.promotional_price_cents > 0;
-
   return (
     <div
       onClick={onClick}
@@ -342,7 +339,8 @@ function FeaturedCard({ product, onClick }: { product: Product; onClick: () => v
 
 // ─── Main Page ─────────────────────────────────────────────────────────────────
 
-export default function CatalogPage({ params }: { params: { slug: string } }) {
+export default function CatalogPage() {
+  const params = useParams<{ slug: string }>();
   const router = useRouter();
 
   const [restaurant, setRestaurant] = useState<Restaurant | null>(null);

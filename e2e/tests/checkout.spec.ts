@@ -1,35 +1,30 @@
 import { test, expect } from '@playwright/test';
-import { buildCatalogMock } from '../fixtures/catalog-mock';
+import { addCatalogProductToCart, mockCatalogRoutes } from '../fixtures/catalog-mock';
 
 test.describe('Checkout (06-checkout.feature)', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.route('**/api/catalog/e2e-test', async (route) => {
-      await route.fulfill({ json: buildCatalogMock() });
-    });
+  test.beforeEach(async ({ page }, testInfo) => {
+    await mockCatalogRoutes(page);
     await page.goto('/e2e-test');
     await page.waitForSelector('h1');
 
-    const addButton = page.locator('button:has-text("+")').first();
-    await addButton.click();
-    await page.waitForTimeout(300);
+    await addCatalogProductToCart(page, testInfo.title.includes('mínimo') ? 'Coca-Cola' : 'X-Tudo');
 
     await page.goto('/e2e-test/checkout');
     await page.waitForTimeout(500);
   });
 
   test('exibe campo CPF opcional', async ({ page }) => {
-    const cpfInput = page.locator('input[placeholder*="000.000.000-00"]');
+    const cpfInput = page.getByLabel('CPF (opcional)');
     await expect(cpfInput).toBeVisible();
   });
 
   test('exibe alerta de pedido mínimo quando abaixo do valor', async ({ page }) => {
-    const alerta = page.locator('text=mínimo');
+    const alerta = page.getByText('Pedido mínimo não atingido');
     await expect(alerta).toBeVisible();
   });
 
   test('select de região de entrega aparece no modo Delivery', async ({ page }) => {
-    const deliveryRadio = page.locator('text=Delivery').first();
-    await deliveryRadio.click();
+    await page.getByRole('radio', { name: /Delivery/ }).check();
     await page.waitForTimeout(300);
 
     const regiao = page.locator('text=Região de entrega');
@@ -37,20 +32,24 @@ test.describe('Checkout (06-checkout.feature)', () => {
   });
 
   test('confirma pedido com dados válidos', async ({ page }) => {
-    await page.route('**/orders/checkout', async (route) => {
-      await route.fulfill({ json: { id: 'order-123', status: 'received' } });
+    await page.route('**/api/proxy/orders/public/checkout', async (route) => {
+      await route.fulfill({ json: { order: { id: 'order-123', status: 'received' } } });
     });
 
-    const nameInput = page.locator('input[placeholder*="Nome"]');
+    const nameInput = page.getByLabel('Nome Completo');
     await nameInput.fill('João Silva');
 
-    const phoneInput = page.locator('input[placeholder*="Telefone"]');
+    const phoneInput = page.getByLabel('Telefone (WhatsApp)');
     await phoneInput.fill('11999998888');
 
-    const confirmarBtn = page.locator('button:has-text("Confirmar")');
+    await page.getByPlaceholder('Rua das Flores').fill('Rua das Flores');
+    await page.getByPlaceholder('123').fill('123');
+    await page.getByRole('radio', { name: 'Dinheiro' }).check();
+
+    const confirmarBtn = page.getByRole('button', { name: 'Confirmar Pedido' });
     await confirmarBtn.click();
     await page.waitForTimeout(1000);
 
-    await expect(page.locator('text=pedido')).toBeVisible();
+    await expect(page.getByText(/pedido/i).first()).toBeVisible();
   });
 });

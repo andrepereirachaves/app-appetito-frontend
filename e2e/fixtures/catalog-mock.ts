@@ -8,18 +8,20 @@ export function buildCatalogMock(overrides?: Record<string, unknown>) {
       id: RESTAURANT_ID,
       slug: 'e2e-test',
       name: 'E2E Test Restaurant',
-      logo_url: 'https://picsum.photos/200',
-      cover_url: 'https://picsum.photos/800/400',
+      logo_url: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"%3E%3C/svg%3E',
+      cover_url: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"%3E%3C/svg%3E',
       config_json: {
         accent_color: '#FF6B35',
+        logo_url: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"%3E%3C/svg%3E',
+        cover_url: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"%3E%3C/svg%3E',
         business_hours: {
-          mon: { open: '08:00', close: '22:00' },
-          tue: { open: '08:00', close: '22:00' },
-          wed: { open: '08:00', close: '22:00' },
-          thu: { open: '08:00', close: '22:00' },
-          fri: { open: '08:00', close: '23:00' },
-          sat: { open: '09:00', close: '23:00' },
-          sun: { open: '10:00', close: '20:00' },
+          mon: { open: '00:00', close: '23:59' },
+          tue: { open: '00:00', close: '23:59' },
+          wed: { open: '00:00', close: '23:59' },
+          thu: { open: '00:00', close: '23:59' },
+          fri: { open: '00:00', close: '23:59' },
+          sat: { open: '00:00', close: '23:59' },
+          sun: { open: '00:00', close: '23:59' },
         },
         footer_text: 'Feito com amor — E2E Test',
         promo_banner: {
@@ -27,9 +29,9 @@ export function buildCatalogMock(overrides?: Record<string, unknown>) {
           text: 'Compre 1 leve 2 em hambúrgueres!',
         },
         delivery_regions: [
-          { name: 'Centro', fee: 5.0 },
-          { name: 'Zona Sul', fee: 8.0 },
-          { name: 'Zona Norte', fee: 10.0 },
+          { name: 'Centro', fee_cents: 500 },
+          { name: 'Zona Sul', fee_cents: 800 },
+          { name: 'Zona Norte', fee_cents: 1000 },
         ],
         min_order_cents: 2000,
       },
@@ -46,11 +48,11 @@ export function buildCatalogMock(overrides?: Record<string, unknown>) {
         category_id: CATEGORY_ID,
         name: 'X-Tudo',
         description: 'Hambúrguer completo',
-        price_cents: 2500,
+        price: 25.0,
         promotional_price_cents: 1500,
         is_out_of_stock: false,
         orders_count: 10,
-        image_url: 'https://picsum.photos/400',
+        image_url: null,
         sizes: [],
         option_groups: [],
         availability: [],
@@ -62,7 +64,7 @@ export function buildCatalogMock(overrides?: Record<string, unknown>) {
         category_id: CATEGORY_ID,
         name: 'X-Bacon',
         description: 'Hambúrguer com bacon',
-        price_cents: 2200,
+        price: 22.0,
         promotional_price_cents: null,
         is_out_of_stock: false,
         orders_count: 3,
@@ -78,7 +80,7 @@ export function buildCatalogMock(overrides?: Record<string, unknown>) {
         category_id: CATEGORY_ID,
         name: 'X-Salada Esgotado',
         description: 'Hambúrguer sem carne',
-        price_cents: 1800,
+        price: 18.0,
         promotional_price_cents: null,
         is_out_of_stock: true,
         orders_count: 2,
@@ -94,7 +96,7 @@ export function buildCatalogMock(overrides?: Record<string, unknown>) {
         category_id: CATEGORY_ID_2,
         name: 'Coca-Cola',
         description: 'Refrigerante 350ml',
-        price_cents: 500,
+        price: 5.0,
         promotional_price_cents: null,
         is_out_of_stock: false,
         orders_count: 15,
@@ -110,7 +112,7 @@ export function buildCatalogMock(overrides?: Record<string, unknown>) {
         category_id: CATEGORY_ID_2,
         name: 'Suco de Laranja',
         description: 'Suco natural 500ml',
-        price_cents: 800,
+        price: 8.0,
         promotional_price_cents: 600,
         is_out_of_stock: false,
         orders_count: 7,
@@ -122,4 +124,24 @@ export function buildCatalogMock(overrides?: Record<string, unknown>) {
       },
     ],
   };
+}
+import type { Page } from '@playwright/test';
+
+
+export async function mockCatalogRoutes(page: Page, mock = buildCatalogMock()) {
+  await page.route('**/*', (route) => {
+    if (route.request().resourceType() === 'image' && new URL(route.request().url()).origin !== 'http://localhost:3000') {
+      return route.fulfill({ status: 204, body: '' });
+    }
+    return route.continue();
+  });
+  await page.route('**/api/catalog/e2e-test', (route) => route.fulfill({ json: mock }));
+  await page.route('**/api/proxy/catalog/products/**/complex-data', (route) => route.fulfill({
+    json: { sizes: [], option_groups: [] },
+  }));
+}
+
+export async function addCatalogProductToCart(page: Page, productName = 'X-Tudo') {
+  await page.getByRole('button', { name: `Adicionar ${productName}`, exact: true }).click();
+  await page.getByRole('button', { name: 'Abrir carrinho' }).waitFor({ state: 'visible' });
 }

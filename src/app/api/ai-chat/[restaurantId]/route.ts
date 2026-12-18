@@ -6,7 +6,8 @@ import { getBackendUrl } from '@/lib/backend-url';
  * Server-side SSE proxy for the LangGraph AI chat endpoint.
  * Keeps the backend URL hidden from the browser.
  */
-export async function POST(request: NextRequest, { params }: { params: { restaurantId: string } }) {
+export async function POST(request: NextRequest, { params }: { params: Promise<{ restaurantId: string }> }) {
+  const { restaurantId } = await params;
   const backendUrl = getBackendUrl();
   if (!backendUrl) {
     return NextResponse.json({ error: 'Backend unavailable' }, { status: 503 });
@@ -17,7 +18,7 @@ export async function POST(request: NextRequest, { params }: { params: { restaur
   let backendRes: Response;
   try {
     backendRes = await fetch(
-      `${backendUrl}/api/v1/ai/chat/${encodeURIComponent(params.restaurantId)}`,
+      `${backendUrl}/api/v1/ai/chat/${encodeURIComponent(restaurantId)}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

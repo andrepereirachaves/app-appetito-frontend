@@ -8,7 +8,7 @@ export const MOCK_COUPON_VALID = {
 };
 
 export const MOCK_COUPON_EXPIRED = {
-  detail: 'Coupon has expired',
+  detail: 'Cupom expirado',
 };
 
 export const MOCK_COUPON_LIMIT = {
@@ -20,7 +20,7 @@ export const MOCK_COUPON_INACTIVE = {
 };
 
 export const MOCK_COUPON_NOT_FOUND = {
-  detail: 'Coupon not found',
+  detail: 'Cupom não encontrado',
 };
 
 export const MOCK_COUPON_MIN_NOT_MET = {

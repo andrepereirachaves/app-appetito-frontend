@@ -11,6 +11,10 @@ export interface Cashier {
   status: 'OPEN' | 'CLOSED';
 }
 
+function getErrorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
+
 interface CashierStore {
   cashier: Cashier | null;
   isLoading: boolean;
@@ -40,8 +44,8 @@ export const useCashierStore = create<CashierStore>((set, get) => ({
       } else {
         set({ cashier: null, isLoading: false });
       }
-    } catch (err: any) {
-      set({ error: err.message, isLoading: false });
+    } catch (err: unknown) {
+      set({ error: getErrorMessage(err), isLoading: false });
     }
   },
 
@@ -56,8 +60,8 @@ export const useCashierStore = create<CashierStore>((set, get) => ({
       if (!res.ok) throw new Error(await res.text());
       const newCashier = await res.json();
       set({ cashier: newCashier, isLoading: false });
-    } catch (err: any) {
-      set({ error: err.message, isLoading: false });
+    } catch (err: unknown) {
+      set({ error: getErrorMessage(err), isLoading: false });
       throw err;
     }
   },
@@ -84,8 +88,8 @@ export const useCashierStore = create<CashierStore>((set, get) => ({
         cashier: { ...cashier, expected_balance: data.new_expected_balance },
         isLoading: false,
       });
-    } catch (err: any) {
-      set({ error: err.message, isLoading: false });
+    } catch (err: unknown) {
+      set({ error: getErrorMessage(err), isLoading: false });
       throw err;
     }
   },
@@ -102,8 +106,8 @@ export const useCashierStore = create<CashierStore>((set, get) => ({
       });
       if (!res.ok) throw new Error(await res.text());
       set({ cashier: null, isLoading: false });
-    } catch (err: any) {
-      set({ error: err.message, isLoading: false });
+    } catch (err: unknown) {
+      set({ error: getErrorMessage(err), isLoading: false });
       throw err;
     }
   },
