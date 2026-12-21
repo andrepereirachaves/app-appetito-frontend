@@ -38,7 +38,7 @@ export default function TermsPage() {
           </p>
           <h4 className="text-sm font-bold text-text-primary mt-6 mb-2">3. Suporte</h4>
           <p className="text-sm leading-relaxed">
-            O suporte técnico está disponível através do e-mail suporte@appetito.com.br e pelo chat
+            O suporte técnico está disponível através do e-mail [PENDENTE: e-mail de contato] e pelo chat
             na plataforma. O tempo de resposta varia conforme o plano contratado.
           </p>
         </div>
@@ -61,7 +61,7 @@ export default function TermsPage() {
           </p>
           <p>
             O cliente pode solicitar a exclusão de seus dados a qualquer momento através do e-mail
-            privacidade@appetito.com.br.
+            [PENDENTE: e-mail de privacidade / encarregado de dados].
           </p>
         </div>
       </SectionCard>
@@ -84,7 +84,7 @@ export default function TermsPage() {
       </SectionCard>
 
       <InfoCard icon={Mail}>
-        Para questões legais, entre em contato: <strong>legal@appetito.com.br</strong>
+        Para questões legais, entre em contato: <strong>[PENDENTE: e-mail de contato]</strong>. Textos vigentes: <a href="/termos" target="_blank" rel="noopener noreferrer" className="underline">Termos de Uso</a> e <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="underline">Política de Privacidade</a>.
       </InfoCard>
     </div>
   );

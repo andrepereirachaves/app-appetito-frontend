@@ -558,6 +558,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               {!collapsed && 'Notificações'}
             </Link>
 
+            {/* OC-19: links legais publicos no rodape do painel. */}
+            {!collapsed && (
+              <div className="flex flex-wrap gap-x-4 px-3 py-2 text-xs text-gray-500">
+                <Link href="/termos" target="_blank" rel="noopener noreferrer" className="py-1 hover:text-gray-900 hover:underline">
+                  Termos de Uso
+                </Link>
+                <Link href="/privacidade" target="_blank" rel="noopener noreferrer" className="py-1 hover:text-gray-900 hover:underline">
+                  Política de Privacidade
+                </Link>
+              </div>
+            )}
+
             <form action={logoutAction}>
               <button
                 type="submit"

@@ -22,6 +22,14 @@ export interface SessionData {
     neighborhood: string;
     city: string;
     state: string;
+    // OC-19: aceite dos termos/privacidade coletado no cadastro.
+    // Fica na sessao ate o onboarding; a gravacao definitiva depende de
+    // endpoint de consentimento no nucleo (ver actions/register.ts).
+    consent?: {
+      termsVersion: string;
+      privacyVersion: string;
+      acceptedAt: string;
+    };
   };
 }
 
