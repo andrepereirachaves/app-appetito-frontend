@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import Image from 'next/image';
 import Link from 'next/link';
+import { PRIVACY_VERSION, TERMS_VERSION } from '@/lib/legal';
 
 function EyeIcon() {
   return (
@@ -76,6 +77,8 @@ export default function RegisterPage() {
   const [documentType, setDocumentType] = useState<'cnpj' | 'cpf'>('cnpj');
   const [document, setDocument] = useState('');
   const [phone, setPhone] = useState('');
+  // OC-19: aceite obrigatorio dos termos e da privacidade.
+  const [termsAccepted, setTermsAccepted] = useState(false);
 
   const lookupCep = useCallback(async (cepValue: string) => {
     const digits = cepValue.replace(/\D/g, '');
@@ -122,6 +125,10 @@ export default function RegisterPage() {
   function validateStep3(): boolean {
     setError(null);
     if (!storeName) { setError('Informe o nome da loja'); return false; }
+    if (!termsAccepted) {
+      setError('Para concluir, aceite os Termos de Uso e a Política de Privacidade');
+      return false;
+    }
     return true;
   }
 
@@ -141,6 +148,9 @@ export default function RegisterPage() {
       neighborhood,
       city,
       state,
+      termsAccepted,
+      termsVersion: TERMS_VERSION,
+      privacyVersion: PRIVACY_VERSION,
     });
     if (result?.error) {
       setError(result.error);
@@ -405,6 +415,31 @@ export default function RegisterPage() {
                 <Input id="phone" type="tel" value={formatPhone(phone)} onChange={(e) => setPhone(e.target.value)}
                   className="border-[#D1D1D1] focus-visible:ring-[#DA291C]/30 focus-visible:border-[#DA291C] h-11"
                   placeholder="(11) 99999-9999" />
+              </div>
+
+              {/* OC-19: aceite obrigatorio; links em nova aba para nao
+                  perder o formulario preenchido. */}
+              <div className="flex items-start gap-3 rounded-md border border-[#E8E8E8] bg-[#FAFAFA] px-4 py-3">
+                <input
+                  type="checkbox"
+                  id="termsAccepted"
+                  checked={termsAccepted}
+                  onChange={(e) => setTermsAccepted(e.target.checked)}
+                  className="mt-0.5 h-5 w-5 shrink-0 rounded border-[#D1D1D1] text-[#DA291C] focus:ring-[#DA291C]/30"
+                />
+                <label htmlFor="termsAccepted" className="text-sm leading-relaxed text-[#202020]">
+                  Li e aceito os{' '}
+                  <Link href="/termos" target="_blank" rel="noopener noreferrer"
+                    className="font-semibold text-[#DA291C] hover:underline">
+                    Termos de Uso
+                  </Link>{' '}
+                  (versão {TERMS_VERSION}) e a{' '}
+                  <Link href="/privacidade" target="_blank" rel="noopener noreferrer"
+                    className="font-semibold text-[#DA291C] hover:underline">
+                    Política de Privacidade
+                  </Link>{' '}
+                  (versão {PRIVACY_VERSION}) do Appetito.
+                </label>
               </div>
 
               <div className="flex gap-3 pt-2">

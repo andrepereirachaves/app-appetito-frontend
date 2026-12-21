@@ -329,11 +329,11 @@ export default function LandingPage() {
                 Contato
               </Link>
               <span className="text-border select-none">|</span>
-              <Link href="#" className="font-medium text-text-secondary hover:text-text-primary transition-colors">
-                Termos
+              <Link href="/termos" className="font-medium text-text-secondary hover:text-text-primary transition-colors">
+                Termos de Uso
               </Link>
-              <Link href="#" className="font-medium text-text-secondary hover:text-text-primary transition-colors">
-                Privacidade
+              <Link href="/privacidade" className="font-medium text-text-secondary hover:text-text-primary transition-colors">
+                Política de Privacidade
               </Link>
             </div>
           </div>
