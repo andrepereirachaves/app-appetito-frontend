@@ -10,6 +10,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { LoadErrorBanner } from '@/app/admin/settings/_shared';
 
 interface LocalCategory {
   id: string;
@@ -29,10 +30,12 @@ export default function MenuImagesPage() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
+      setLoadError(null);
       const [catsRes, prodsRes] = await Promise.all([
         fetch('/api/proxy/catalog/categories'),
         fetch('/api/proxy/catalog/products'),
@@ -46,7 +49,9 @@ export default function MenuImagesPage() {
       setCategories(cats);
       setProducts(prods);
     } catch (_err) {
-      toast.error('Erro ao carregar itens do cardápio.');
+      setLoadError(
+        'Não foi possível carregar os itens do cardápio do servidor. A lista vazia abaixo não significa cardápio sem produtos; tente novamente.',
+      );
     } finally {
       setLoading(false);
     }
@@ -133,6 +138,9 @@ export default function MenuImagesPage() {
 
   return (
     <div className="space-y-6">
+      {loadError && (
+        <LoadErrorBanner message={loadError} onRetry={() => window.location.reload()} />
+      )}
       {/* Header / Breadcrumbs */}
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-2 text-xs text-text-muted">

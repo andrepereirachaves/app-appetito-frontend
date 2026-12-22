@@ -11,7 +11,14 @@ import {
   Meh,
   Frown,
 } from 'lucide-react';
-import { Toast, PageHeader, useToast, SectionCard, InfoCard } from '@/app/admin/settings/_shared';
+import {
+  Toast,
+  PageHeader,
+  useToast,
+  SectionCard,
+  InfoCard,
+  LoadErrorBanner,
+} from '@/app/admin/settings/_shared';
 import { cn } from '@/lib/utils';
 
 interface FeedbackEntry {
@@ -35,6 +42,7 @@ interface SatisfactionSummary {
 export default function SatisfactionPage() {
   const [data, setData] = useState<SatisfactionSummary | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const { toast, show: showToast } = useToast();
 
   useEffect(() => {
@@ -55,7 +63,10 @@ export default function SatisfactionPage() {
             recent_feedback: [],
           });
       } catch {
-        showToast('error', 'Erro ao carregar dados de satisfação.');
+        setData(null);
+        setLoadError(
+          'Não foi possível carregar os dados de satisfação do servidor. Nenhum número abaixo é dado real até a página recarregar com sucesso.',
+        );
       } finally {
         setLoading(false);
       }
@@ -101,6 +112,10 @@ export default function SatisfactionPage() {
       />
 
       {toast && <Toast type={toast.type} message={toast.message} />}
+
+      {loadError && (
+        <LoadErrorBanner message={loadError} onRetry={() => window.location.reload()} />
+      )}
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">

@@ -5,7 +5,7 @@ import { Save, BookOpen, Palette, Search, Image, Eye } from 'lucide-react';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/form-field';
-import { SectionCard, Toast, PageHeader, ToggleRow, useToast } from '../_shared';
+import { SectionCard, Toast, PageHeader, ToggleRow, useToast, LoadErrorBanner } from '../_shared';
 import { extractApiError } from '@/lib/api-error';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -47,6 +47,7 @@ export default function DigitalMenuSettingsPage() {
   const [settings, setSettings] = useState<CatalogSettings>(DEFAULT);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [restaurantSlug, setRestaurantSlug] = useState<string>('');
   const { toast, show: showToast } = useToast();
 
@@ -60,7 +61,9 @@ export default function DigitalMenuSettingsPage() {
         const stored = data?.config_json?.catalog_settings;
         if (stored) setSettings((prev) => ({ ...prev, ...stored }));
       } catch {
-        showToast('error', 'Erro ao carregar configurações do cardápio.');
+        setLoadError(
+          'Não foi possível carregar configurações do cardápio do servidor. Os valores abaixo são padrões da tela, não os dados salvos; salvar está bloqueado até a página recarregar com sucesso.',
+        );
       } finally {
         setLoading(false);
       }
@@ -74,6 +77,7 @@ export default function DigitalMenuSettingsPage() {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    if (loadError) return;
     setSaving(true);
     try {
       const res = await fetch('/api/proxy/settings/restaurant');
@@ -129,7 +133,7 @@ export default function DigitalMenuSettingsPage() {
           form="digital-menu-form"
           type="submit"
           variant="primary"
-          isLoading={saving}
+          isLoading={saving} disabled={!!loadError}
           leftIcon={<Save className="h-4 w-4" />}
         >
           {saving ? 'Salvando…' : 'Salvar alterações'}
@@ -137,6 +141,10 @@ export default function DigitalMenuSettingsPage() {
       </PageHeader>
 
       {toast && <Toast type={toast.type} message={toast.message} />}
+
+      {loadError && (
+        <LoadErrorBanner message={loadError} onRetry={() => window.location.reload()} />
+      )}
 
       <form id="digital-menu-form" onSubmit={handleSave} className="flex flex-col gap-space-6">
         {/* Cor de destaque */}

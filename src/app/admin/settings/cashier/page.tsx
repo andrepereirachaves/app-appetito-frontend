@@ -20,6 +20,7 @@ import {
   PageHeader,
   useToast,
   InfoCard,
+  LoadErrorBanner,
 } from '@/app/admin/settings/_shared';
 import { cn } from '@/lib/utils';
 
@@ -69,6 +70,7 @@ export default function CashierSettingsPage() {
   const [settings, setSettings] = useState<CashierSettings>(DEFAULT);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'general' | 'behavior' | 'display'>('general');
   const { toast, show: showToast } = useToast();
 
@@ -81,7 +83,9 @@ export default function CashierSettingsPage() {
         const stored = data?.config_json?.cashier_settings;
         if (stored) setSettings((prev) => ({ ...prev, ...stored }));
       } catch {
-        showToast('error', 'Erro ao carregar configurações.');
+        setLoadError(
+          'Não foi possível carregar configurações do servidor. Os valores abaixo são padrões da tela, não os dados salvos; salvar está bloqueado até a página recarregar com sucesso.',
+        );
       } finally {
         setLoading(false);
       }
@@ -95,6 +99,7 @@ export default function CashierSettingsPage() {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    if (loadError) return;
     setSaving(true);
     try {
       const res = await fetch('/api/proxy/settings/restaurant');
@@ -139,7 +144,7 @@ export default function CashierSettingsPage() {
           form="cashier-form"
           type="submit"
           className="bg-action-primary hover:bg-action-primary-hover text-text-on-brand px-space-8 font-bold h-12 shadow-button-primary transition-all active:scale-[0.98]"
-          disabled={saving}
+          disabled={saving || !!loadError}
         >
           {saving ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -152,6 +157,10 @@ export default function CashierSettingsPage() {
       </PageHeader>
 
       {toast && <Toast type={toast.type} message={toast.message} />}
+
+      {loadError && (
+        <LoadErrorBanner message={loadError} onRetry={() => window.location.reload()} />
+      )}
 
       <div className="flex gap-2 border-b border-border-subtle">
         {tabs.map((tab) => {

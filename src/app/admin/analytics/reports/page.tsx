@@ -2,7 +2,14 @@
 
 import React, { useEffect, useState } from 'react';
 import { Loader2, TrendingUp, DollarSign, ShoppingBag, Users, Calendar } from 'lucide-react';
-import { Toast, PageHeader, useToast, SectionCard, InfoCard } from '@/app/admin/settings/_shared';
+import {
+  Toast,
+  PageHeader,
+  useToast,
+  SectionCard,
+  InfoCard,
+  LoadErrorBanner,
+} from '@/app/admin/settings/_shared';
 import { cn } from '@/lib/utils';
 
 interface DailySummary {
@@ -25,6 +32,7 @@ export default function AnalyticsReportsPage() {
   const [data, setData] = useState<ReportData | null>(null);
   const [loading, setLoading] = useState(true);
   const [period, setPeriod] = useState<'week' | 'month' | 'quarter' | 'year'>('month');
+  const [loadError, setLoadError] = useState<string | null>(null);
   const { toast, show: showToast } = useToast();
 
   useEffect(() => {
@@ -34,8 +42,12 @@ export default function AnalyticsReportsPage() {
         if (!res.ok) throw new Error('Falha ao carregar');
         const result = await res.json();
         setData(result);
+        setLoadError(null);
       } catch {
-        showToast('error', 'Erro ao carregar relatórios.');
+        setData(null);
+        setLoadError(
+          'Não foi possível carregar os relatórios do servidor. Os indicadores abaixo aparecem como “—”, sem números inventados.',
+        );
       } finally {
         setLoading(false);
       }
@@ -87,33 +99,37 @@ export default function AnalyticsReportsPage() {
 
       {toast && <Toast type={toast.type} message={toast.message} />}
 
+      {loadError && (
+        <LoadErrorBanner message={loadError} onRetry={() => window.location.reload()} />
+      )}
+
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           {
             label: 'Receita Total',
-            value: formatMoney(data?.total_revenue || 0),
+            value: data ? formatMoney(data.total_revenue || 0) : '—',
             icon: DollarSign,
             color: 'text-green-600',
             bg: 'bg-green-100',
           },
           {
             label: 'Pedidos',
-            value: String(data?.total_orders || 0),
+            value: data ? String(data.total_orders || 0) : '—',
             icon: ShoppingBag,
             color: 'text-blue-600',
             bg: 'bg-blue-100',
           },
           {
             label: 'Ticket Médio',
-            value: formatMoney(data?.avg_ticket || 0),
+            value: data ? formatMoney(data.avg_ticket || 0) : '—',
             icon: TrendingUp,
             color: 'text-purple-600',
             bg: 'bg-purple-100',
           },
           {
             label: 'Clientes',
-            value: String(data?.total_customers || 0),
+            value: data ? String(data.total_customers || 0) : '—',
             icon: Users,
             color: 'text-amber-600',
             bg: 'bg-amber-100',
@@ -183,8 +199,9 @@ export default function AnalyticsReportsPage() {
       </SectionCard>
 
       <InfoCard icon={TrendingUp}>
-        Os dados são atualizados em tempo real. Para relatórios mais detalhados, utilize a
-        exportação em CSV disponível na página de Financeiro.
+        Os dados vêm dos pedidos registrados no servidor para o período selecionado. Para
+        relatórios mais detalhados, utilize a exportação em CSV disponível na página de
+        Financeiro.
       </InfoCard>
     </div>
   );

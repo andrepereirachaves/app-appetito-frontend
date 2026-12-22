@@ -18,13 +18,13 @@ import { PageHeader, SectionCard, InfoCard } from '@/app/admin/settings/_shared'
 const BENEFITS = [
   {
     icon: Cloud,
-    title: 'SaaS 100% na Nuvem',
-    desc: 'Acesse de qualquer lugar, sem instalação. Seus dados ficam no servidor do Appetito, com acesso pelo navegador.',
+    title: 'Painel na Nuvem',
+    desc: 'Acesse o painel pelo navegador. Desktop e totem rodam localmente no restaurante e sincronizam com o núcleo.',
   },
   {
     icon: Smartphone,
     title: 'Cardápio Digital',
-    desc: 'Cardápio online com QR Code. Clientes acessam pelo celular e fazem pedidos sem precisar de app.',
+    desc: 'Cardápio online com link próprio. Clientes acessam pelo celular e fazem pedidos sem precisar de app.',
   },
   {
     icon: Bot,
@@ -33,17 +33,17 @@ const BENEFITS = [
   },
   {
     icon: Zap,
-    title: 'PDV Rápido e Intuitivo',
-    desc: 'Frente de caixa otimizada para touchscreen. Vendas rápidas com poucos cliques.',
+    title: 'PDV no Painel',
+    desc: 'Frente de caixa no painel para registrar vendas do balcão e do salão.',
   },
   {
     icon: Headphones,
-    title: 'Suporte Prioritário',
-    desc: 'Suporte para tirar dúvidas de configuração e uso do painel.',
+    title: 'Suporte de Configuração',
+    desc: 'Ajuda para tirar dúvidas de configuração e uso do painel.',
   },
   {
     icon: BarChart,
-    title: 'Relatórios em Tempo Real',
+    title: 'Relatórios de Vendas',
     desc: 'Acompanhe vendas e ticket médio a partir dos pedidos registrados no sistema.',
   },
   {
@@ -63,7 +63,7 @@ export default function BenefitsPage() {
     <div className="flex flex-col gap-space-8 pb-space-12 max-w-5xl animate-in fade-in duration-500">
       <PageHeader
         title="Vantagens Appétito"
-        description="Descubra por que o Appétito é a melhor plataforma para seu restaurante."
+        description="O que o Appétito oferece hoje para o seu restaurante."
       />
 
       {/* Benefits Grid */}

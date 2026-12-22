@@ -3,7 +3,13 @@
 import React, { useEffect, useState } from 'react';
 import { Bike, Save, Loader2, Plus, Trash2, Edit2, CheckCircle2, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { SectionCard, Toast, PageHeader, useToast } from '../../settings/_shared';
+import {
+  SectionCard,
+  Toast,
+  PageHeader,
+  useToast,
+  LoadErrorBanner,
+} from '../../settings/_shared';
 import { cn } from '@/lib/utils';
 
 type Courier = {
@@ -22,6 +28,7 @@ export default function CouriersRegisterPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [couriers, setCouriers] = useState<Courier[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -44,12 +51,15 @@ export default function CouriersRegisterPage() {
     try {
       setLoading(true);
       const res = await fetch('/api/proxy/delivery/couriers');
-      if (res.ok) {
-        const data = await res.json();
-        setCouriers(data);
-      }
+      if (!res.ok) throw new Error('Falha ao carregar');
+      const data = await res.json();
+      if (!Array.isArray(data)) throw new Error('Resposta inesperada do servidor');
+      setCouriers(data);
+      setLoadError(null);
     } catch {
-      showToast('error', 'Erro ao carregar entregadores.');
+      setLoadError(
+        'Não foi possível carregar os entregadores do servidor. A lista vazia abaixo não significa que não há entregadores cadastrados; tente novamente.',
+      );
     } finally {
       setLoading(false);
     }
@@ -142,6 +152,10 @@ export default function CouriersRegisterPage() {
         description="Cadastre motoboys da sua frota própria para despachar os pedidos diretamente no sistema."
       />
       {toast && <Toast type={toast.type} message={toast.message} />}
+
+      {loadError && (
+        <LoadErrorBanner message={loadError} onRetry={() => window.location.reload()} />
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-space-6">
         <div className="lg:col-span-1">

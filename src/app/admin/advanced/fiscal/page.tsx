@@ -4,7 +4,13 @@ import React, { useEffect, useState } from 'react';
 import { FileText, Download, Search, Filter, Loader2, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { PageHeader, SectionCard, Toast, useToast } from '@/app/admin/settings/_shared';
+import {
+  PageHeader,
+  SectionCard,
+  Toast,
+  useToast,
+  LoadErrorBanner,
+} from '@/app/admin/settings/_shared';
 import { cn } from '@/lib/utils';
 
 interface Invoice {
@@ -21,13 +27,15 @@ export default function AdvancedFiscalPage() {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [loadError, setLoadError] = useState<string | null>(null);
   const { toast, show: showToast } = useToast();
 
   useEffect(() => {
     async function fetchData() {
       try {
         const res = await fetch('/api/proxy/orders?all=true');
-        if (res.ok) {
+        if (!res.ok) throw new Error('Falha ao carregar');
+        {
           const data = await res.json();
           setInvoices(
             (data || [])
@@ -44,7 +52,9 @@ export default function AdvancedFiscalPage() {
           );
         }
       } catch {
-        /* ignore */
+        setLoadError(
+          'Não foi possível carregar as notas fiscais do servidor. A lista vazia abaixo não significa que não há notas; tente novamente.',
+        );
       }
       setLoading(false);
     }
@@ -74,12 +84,16 @@ export default function AdvancedFiscalPage() {
 
       {toast && <Toast type={toast.type} message={toast.message} />}
 
+      {loadError && (
+        <LoadErrorBanner message={loadError} onRetry={() => window.location.reload()} />
+      )}
+
       <div className="grid grid-cols-2 md:grid-cols-4 gap-space-4">
         {[
-          { label: 'Total', value: stats.total, color: 'text-text-primary' },
-          { label: 'Emitidas', value: stats.issued, color: 'text-status-success' },
-          { label: 'Pendentes', value: stats.pending, color: 'text-status-warning' },
-          { label: 'Canceladas', value: stats.canceled, color: 'text-status-error' },
+          { label: 'Total', value: loadError ? '—' : stats.total, color: 'text-text-primary' },
+          { label: 'Emitidas', value: loadError ? '—' : stats.issued, color: 'text-status-success' },
+          { label: 'Pendentes', value: loadError ? '—' : stats.pending, color: 'text-status-warning' },
+          { label: 'Canceladas', value: loadError ? '—' : stats.canceled, color: 'text-status-error' },
         ].map((s) => (
           <div
             key={s.label}

@@ -11,6 +11,7 @@ import {
   PageHeader,
   useToast,
   InfoCard,
+  LoadErrorBanner,
 } from '@/app/admin/settings/_shared';
 
 interface RecoverSettings {
@@ -38,6 +39,7 @@ export default function SalesRecoverPage() {
   const [settings, setSettings] = useState<RecoverSettings>(DEFAULT);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const { toast, show: showToast } = useToast();
 
   useEffect(() => {
@@ -49,7 +51,9 @@ export default function SalesRecoverPage() {
         const stored = data?.config_json?.sales_recover;
         if (stored) setSettings((prev) => ({ ...prev, ...stored }));
       } catch {
-        showToast('error', 'Erro ao carregar configurações.');
+        setLoadError(
+          'Não foi possível carregar configurações do servidor. Os valores abaixo são padrões da tela, não os dados salvos; salvar está bloqueado até a página recarregar com sucesso.',
+        );
       } finally {
         setLoading(false);
       }
@@ -63,6 +67,7 @@ export default function SalesRecoverPage() {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    if (loadError) return;
     setSaving(true);
     try {
       const res = await fetch('/api/proxy/settings/restaurant');
@@ -101,7 +106,7 @@ export default function SalesRecoverPage() {
           form="recover-form"
           type="submit"
           className="bg-action-primary hover:bg-action-primary-hover text-text-on-brand px-space-8 font-bold h-12 shadow-button-primary transition-all active:scale-[0.98]"
-          disabled={saving}
+          disabled={saving || !!loadError}
         >
           {saving ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -114,6 +119,10 @@ export default function SalesRecoverPage() {
       </PageHeader>
 
       {toast && <Toast type={toast.type} message={toast.message} />}
+
+      {loadError && (
+        <LoadErrorBanner message={loadError} onRetry={() => window.location.reload()} />
+      )}
 
       <form id="recover-form" onSubmit={handleSave} className="flex flex-col gap-space-6">
         <SectionCard

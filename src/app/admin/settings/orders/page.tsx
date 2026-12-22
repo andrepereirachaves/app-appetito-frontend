@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Save, Bell, Clock, Layers, Loader2, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { ToggleRow, Toast, SectionCard, PageHeader, useToast } from '../_shared';
+import { ToggleRow, Toast, SectionCard, PageHeader, useToast, LoadErrorBanner } from '../_shared';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -31,6 +31,7 @@ export default function OrdersSettingsPage() {
   const [settings, setSettings] = useState<OrderSettings>(DEFAULT);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const { toast, show: showToast } = useToast();
 
@@ -43,11 +44,13 @@ export default function OrdersSettingsPage() {
       const stored = data?.config_json?.order_settings;
       if (stored) setSettings((prev) => ({ ...prev, ...stored }));
     } catch {
-      showToast('error', 'Erro ao carregar configurações.');
+      setLoadError(
+          'Não foi possível carregar configurações do servidor. Os valores abaixo são padrões da tela, não os dados salvos; salvar está bloqueado até a página recarregar com sucesso.',
+        );
     } finally {
       setLoading(false);
     }
-  }, [showToast]);
+  }, []);
 
   useEffect(() => {
     fetchWrapper();
@@ -59,6 +62,7 @@ export default function OrdersSettingsPage() {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    if (loadError) return;
     setSaving(true);
     try {
       const res = await fetch('/api/proxy/settings/restaurant/');
@@ -99,7 +103,7 @@ export default function OrdersSettingsPage() {
           form="orders-form"
           type="submit"
           className="bg-action-primary hover:bg-action-primary-hover text-text-on-brand px-space-8 font-bold h-12 shadow-button-primary transition-all active:bg-action-primary-active active:scale-[0.98]"
-          disabled={saving}
+          disabled={saving || !!loadError}
         >
           {saving ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -112,6 +116,10 @@ export default function OrdersSettingsPage() {
       </PageHeader>
 
       {toast && <Toast type={toast.type} message={toast.message} />}
+
+      {loadError && (
+        <LoadErrorBanner message={loadError} onRetry={() => window.location.reload()} />
+      )}
 
       <form id="orders-form" onSubmit={handleSave} className="flex flex-col gap-space-6">
         <SectionCard title="Automação" icon={Zap} description="Agilize o recebimento de pedidos.">

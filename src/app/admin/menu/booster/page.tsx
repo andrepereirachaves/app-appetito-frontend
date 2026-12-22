@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { Sparkles, Loader2, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { PageHeader, SectionCard } from '@/app/admin/settings/_shared';
+import { PageHeader, SectionCard, LoadErrorBanner } from '@/app/admin/settings/_shared';
 import CatalogEnhancerModal from '@/components/ui/catalog-enhancer-modal';
 import Link from 'next/link';
 
@@ -18,17 +18,20 @@ export default function BoosterPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchProducts() {
       try {
         const res = await fetch('/api/proxy/catalog/products');
-        if (res.ok) {
-          const data = (await res.json()) as Array<Product & { deleted_at?: string | null }>;
-          setProducts(data.filter((p) => !p.deleted_at));
-        }
+        if (!res.ok) throw new Error('Falha ao carregar');
+        const data = (await res.json()) as Array<Product & { deleted_at?: string | null }>;
+        if (!Array.isArray(data)) throw new Error('Resposta inesperada do servidor');
+        setProducts(data.filter((p) => !p.deleted_at));
       } catch {
-        /* ignore */
+        setLoadError(
+          'Não foi possível carregar os produtos do servidor. A lista vazia abaixo não significa cardápio vazio; tente novamente antes de iniciar a análise.',
+        );
       }
       setLoading(false);
     }
@@ -47,6 +50,10 @@ export default function BoosterPage() {
           </Button>
         </Link>
       </PageHeader>
+
+      {loadError && (
+        <LoadErrorBanner message={loadError} onRetry={() => window.location.reload()} />
+      )}
 
       {loading ? (
         <div className="flex justify-center py-20">
@@ -77,6 +84,7 @@ export default function BoosterPage() {
           </div>
 
           <Button
+            disabled={!!loadError}
             onClick={() => setModalOpen(true)}
             variant="primary"
             leftIcon={<Sparkles className="h-4 w-4" />}
@@ -94,9 +102,17 @@ export default function BoosterPage() {
           fetch('/api/proxy/catalog/products')
             .then((r) => r.ok && r.json())
             .then((data: Array<Product & { deleted_at?: string | null }> | undefined) => {
-              if (data) setProducts(data.filter((p) => !p.deleted_at));
+              if (Array.isArray(data)) setProducts(data.filter((p) => !p.deleted_at));
+              else
+                setLoadError(
+                  'As sugestões foram aplicadas, mas não foi possível recarregar os produtos do servidor. Recarregue a página para ver a lista atual.',
+                );
             })
-            .catch(() => {});
+            .catch(() =>
+              setLoadError(
+                'As sugestões foram aplicadas, mas não foi possível recarregar os produtos do servidor. Recarregue a página para ver a lista atual.',
+              ),
+            );
         }}
       />
     </div>
