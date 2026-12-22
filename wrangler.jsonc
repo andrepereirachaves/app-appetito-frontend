@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Hospedagem de TESTE do painel (app-appetito-frontend) no Cloudflare
+  // Workers via OpenNext (@opennextjs/cloudflare). Sem deploy real nesta
+  // branch: falta autenticacao Cloudflare e as variaveis reais (ver
+  // docs/cloudflare-workers-teste.md).
+  "name": "appetito-painel-teste",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-22",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  // Somente variaveis NAO secretas. BACKEND_URL abaixo e placeholder:
+  // trocar pela URL publica HTTPS do nucleo antes de qualquer deploy.
+  // Segredos (SESSION_SECRET, INTERNAL_PROXY_SECRET) NUNCA entram aqui:
+  // usar `wrangler secret put <NOME>`.
+  // NEXT_PUBLIC_* sao embutidas no build (build-time), nao sao vars de
+  // runtime: definir no ambiente antes de `npm run build:cf`.
+  "vars": {
+    "BACKEND_URL": "https://backend.exemplo.invalid"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
