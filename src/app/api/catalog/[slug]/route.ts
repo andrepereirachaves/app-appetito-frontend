@@ -15,7 +15,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ slu
 
   try {
     const res = await fetch(
-      `${backendUrl}/api/v1/catalog/public/${encodeURIComponent(slug)}`,
+      `${backendUrl}/catalog/${encodeURIComponent(slug)}`,
       { next: { revalidate: 30 } }, // cache 30s no edge
     );
 

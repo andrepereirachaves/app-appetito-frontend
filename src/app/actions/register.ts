@@ -94,15 +94,9 @@ export async function registerAction(data: RegisterData) {
   };
   await session.save();
 
-  // OC-19, buraco conhecido: ainda NAO existe endpoint de consentimento
-  // no nucleo (app-appetito-backend), e o POST /auth/register atual so
-  // recebe { email, password }. Por isso o aceite (versoes + data) fica
-  // guardado na sessao httpOnly junto dos dados pendentes do restaurante
-  // e NAO esta gravado de forma definitiva no banco. Ponto unico para
-  // ligar quando o nucleo expuser o registro, por exemplo
-  // POST /auth/consent ou campos no onboarding:
-  //   await fetch(`${backendUrl}/auth/consent`, { ... consent ... })
-  // Nao fingir gravacao definitiva enquanto esse endpoint nao existir.
+  // OC-19: o cadastro ainda nao tem JWT (confirmacao de e-mail
+  // pendente), entao o aceite fica na sessao e e gravado no nucleo
+  // (POST /auth/consents) no primeiro login, em actions/auth.ts.
 
   return { success: true, confirmationPending: true };
 }

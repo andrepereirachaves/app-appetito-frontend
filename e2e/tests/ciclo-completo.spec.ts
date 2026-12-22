@@ -24,7 +24,7 @@ async function setAdminSession(page: Page) {
 }
 
 test.describe('OC-17 ciclo completo — painel', () => {
-  test('cadastro pede confirmação de e-mail e login sem confirmar é barrado', async ({ page }) => {
+  test('cadastro, confirmação, onboarding e consentimento no núcleo', async ({ page }) => {
     test.skip(!comMockCore, 'exige mock-core + BACKEND_URL (ver cabeçalho do arquivo)');
     await page.goto('/admin/register');
     await page.getByLabel('Email').fill('dono@teste-burger.example');
@@ -42,6 +42,7 @@ test.describe('OC-17 ciclo completo — painel', () => {
     await page.getByLabel('Nome da Loja').fill('Teste Burger');
     await page.getByLabel(/CNPJ|CPF/).fill('00.000.000/0001-00');
     await page.getByLabel('WhatsApp').fill('(98) 99999-9999');
+    await page.getByLabel(/Li e aceito os/).check();
     await page.getByRole('button', { name: 'Criar Conta Grátis' }).click();
     await expect(page.getByRole('heading', { name: 'Confirme seu e-mail' })).toBeVisible();
 
@@ -50,18 +51,18 @@ test.describe('OC-17 ciclo completo — painel', () => {
     await page.getByLabel(/Senha/).fill('senha-de-teste-123');
     await page.getByRole('button', { name: /Entrar|Login/ }).click();
     await expect(page.getByText('Confirme seu e-mail antes de entrar')).toBeVisible();
-  });
 
-  test('após confirmar, login faz onboarding e cai no dashboard', async ({ page, request }) => {
-    test.skip(!comMockCore, 'exige mock-core + BACKEND_URL (ver cabeçalho do arquivo)');
-    await request.get('http://127.0.0.1:8003/__confirm-email');
+    // Mesmo contexto: pendingRestaurant vive na sessão do cadastro.
+    await page.request.get('http://127.0.0.1:8003/__confirm-email');
     await page.goto('/admin/login');
     await page.getByLabel(/Email/).fill('dono@teste-burger.example');
     await page.getByLabel(/Senha/).fill('senha-de-teste-123');
     await page.getByRole('button', { name: /Entrar|Login/ }).click();
     await expect(page).toHaveURL(/\/admin\/dashboard/);
-    const state = await (await request.get('http://127.0.0.1:8003/__state')).json();
+    const state = await (await page.request.get('http://127.0.0.1:8003/__state')).json();
     expect(state.calls).toContain('POST /auth/onboarding');
+    // Aceite gravado no núcleo no primeiro login (terms + privacy).
+    expect(state.calls.filter((c: string) => c === 'POST /auth/consents')).toHaveLength(2);
   });
 
   test('cadastra categoria e produto com preço pelo gerenciador', async ({ page }) => {
@@ -126,8 +127,8 @@ test.describe('OC-17 ciclo completo — painel', () => {
 
     await page.goto('/admin/orders');
     await expect(page.getByText('X-Burger')).toBeVisible();
-    await page.getByRole('button', { name: 'Aceitar pedido →' }).click();
-    await page.getByRole('button', { name: 'Marcar Pronto' }).click();
+    await page.getByRole('button', { name: 'Aceitar pedido →', exact: true }).click();
+    await page.getByRole('button', { name: 'Marcar Pronto', exact: true }).click();
     await page.getByRole('button', { name: 'Finalizar', exact: true }).click();
     expect(transitions).toEqual(['preparing', 'ready', 'finished']);
   });
@@ -150,7 +151,7 @@ test.describe('OC-17 ciclo completo — painel', () => {
 
     await page.goto('/admin/orders');
     await expect(page.getByText('X-Burger')).toBeVisible();
-    await page.getByRole('button', { name: 'Aceitar pedido →' }).click();
+    await page.getByRole('button', { name: 'Aceitar pedido →', exact: true }).click();
     await expect.poll(() => status).toBe('preparing');
   });
 
@@ -176,11 +177,9 @@ test.describe('OC-17 ciclo completo — painel', () => {
     await expect(page.getByText(/suspensa por inadimplência/)).toHaveCount(0);
   });
 
-  // Lacuna real encontrada na OC-17: o status da assinatura traz invoices[]
-  // do núcleo, mas nenhuma tela renderiza a fatura — a página de Faturas
-  // (settings/account/invoices) exibe MOCK_INVOICES fixo no código.
-  // Teste marcado fixme até a tela consumir o núcleo; não ajustar para passar.
-  test.fixme('fatura da assinatura exibida a partir do núcleo', async ({ page }) => {
+  // Faturas reais: a página settings/account/invoices consome
+  // invoices[] de GET /subscriptions/status (sem MOCK_INVOICES).
+  test('fatura da assinatura exibida a partir do núcleo', async ({ page }) => {
     await setAdminSession(page);
     await page.route('**/api/proxy/subscriptions/plans', (route) => route.fulfill({
       json: { plans: [{ code: 'basic', name: 'Básico', amount_cents: 5900, currency: 'brl' }] },
@@ -193,8 +192,9 @@ test.describe('OC-17 ciclo completo — painel', () => {
         invoices: [{ stripe_invoice_id: 'in_ciclo_1', amount_due: 5900, amount_paid: 5900, currency: 'brl', status: 'paid', due_at: null, paid_at: '2026-12-21T00:00:00Z', hosted_invoice_url: 'https://invoice.example.test/in_ciclo_1', period_start: null, period_end: null }],
       },
     }));
-    await page.goto('/admin/settings/account/plans');
-    await expect(page.getByText('Assinatura Ativa')).toBeVisible();
-    await expect(page.getByRole('link', { name: /fatura/i })).toHaveAttribute('href', 'https://invoice.example.test/in_ciclo_1');
+    await page.goto('/admin/settings/account/invoices');
+    await expect(page.getByText('Pago')).toBeVisible();
+    await expect(page.getByText(/59,00/)).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Abrir fatura' })).toHaveAttribute('href', 'https://invoice.example.test/in_ciclo_1');
   });
 });

@@ -82,10 +82,51 @@ export async function loginAction(formData: FormData) {
         const created = await onboarding.json();
         session.restaurantId = created.restaurant_id;
         session.role = created.role;
+        // Preserva o aceite para gravar no núcleo logo abaixo, mesmo
+        // com o onboarding concluído e pendingRestaurant limpo.
+        if (session.pendingRestaurant.consent && !session.pendingConsent) {
+          session.pendingConsent = session.pendingRestaurant.consent;
+        }
         session.pendingRestaurant = undefined;
       }
     } catch {
       // Mantem pendingRestaurant para tentar no proximo login.
+    }
+  }
+
+  // Registro definitivo do aceite de termos/privacidade no núcleo
+  // (POST /auth/consents, migration legal_consents aplicada). O cadastro
+  // não tem JWT (confirmação de e-mail pendente), então a gravação é no
+  // primeiro login. Idempotente no núcleo; se falhar, fica pendente na
+  // sessão e tenta de novo no próximo login, sem travar a entrada.
+  const consent = session.pendingConsent || session.pendingRestaurant?.consent;
+  if (consent) {
+    try {
+      const documents = [
+        { document_type: 'terms', document_version: consent.termsVersion },
+        { document_type: 'privacy', document_version: consent.privacyVersion },
+      ];
+      let recorded = true;
+      for (const doc of documents) {
+        const res = await fetch(`${backendUrl}/auth/consents`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${data.access_token}`,
+          },
+          body: JSON.stringify({ ...doc, source: 'register' }),
+          cache: 'no-store',
+        });
+        if (!res.ok) recorded = false;
+      }
+      if (recorded) {
+        session.pendingConsent = undefined;
+        if (session.pendingRestaurant) session.pendingRestaurant.consent = undefined;
+      } else if (!session.pendingConsent) {
+        session.pendingConsent = consent;
+      }
+    } catch {
+      if (!session.pendingConsent) session.pendingConsent = consent;
     }
   }
 

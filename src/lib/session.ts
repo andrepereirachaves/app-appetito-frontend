@@ -23,13 +23,20 @@ export interface SessionData {
     city: string;
     state: string;
     // OC-19: aceite dos termos/privacidade coletado no cadastro.
-    // Fica na sessao ate o onboarding; a gravacao definitiva depende de
-    // endpoint de consentimento no nucleo (ver actions/register.ts).
+    // Registrado no núcleo (POST /auth/consents) no primeiro login,
+    // quando já existe JWT; até lá fica só nesta sessão.
     consent?: {
       termsVersion: string;
       privacyVersion: string;
       acceptedAt: string;
     };
+  };
+  // Aceite ainda não gravado no núcleo (ex.: onboarding concluiu mas o
+  // registro falhou). Tentado de novo a cada login até gravar.
+  pendingConsent?: {
+    termsVersion: string;
+    privacyVersion: string;
+    acceptedAt: string;
   };
 }
 
