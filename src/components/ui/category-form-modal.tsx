@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { X, Loader2 } from 'lucide-react';
+import { extractApiError } from '@/lib/api-error';
 
 interface Category {
   id?: string;
@@ -62,7 +63,7 @@ export default function CategoryFormModal({
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data.detail ?? 'Erro ao salvar categoria.');
+        throw new Error(extractApiError(data, 'Erro ao salvar categoria.'));
       }
 
       onSuccess();

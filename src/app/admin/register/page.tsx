@@ -8,6 +8,7 @@ import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
 import Image from 'next/image';
 import Link from 'next/link';
 import { PRIVACY_VERSION, TERMS_VERSION } from '@/lib/legal';
+import { documentError, isValidEmail, passwordError, phoneError } from '@/lib/validation';
 
 function EyeIcon() {
   return (
@@ -107,7 +108,9 @@ export default function RegisterPage() {
   function validateStep1(): boolean {
     setError(null);
     if (!email) { setError('Informe seu email'); return false; }
-    if (password.length < 8) { setError('A senha deve ter no mínimo 8 caracteres'); return false; }
+    if (!isValidEmail(email)) { setError('Informe um e-mail válido (ex.: voce@empresa.com.br)'); return false; }
+    const weak = passwordError(password);
+    if (weak) { setError(weak); return false; }
     if (password !== confirmPassword) { setError('As senhas não conferem'); return false; }
     return true;
   }
@@ -125,6 +128,10 @@ export default function RegisterPage() {
   function validateStep3(): boolean {
     setError(null);
     if (!storeName) { setError('Informe o nome da loja'); return false; }
+    const docError = documentError(document);
+    if (docError) { setError(docError); return false; }
+    const telError = phoneError(phone);
+    if (telError) { setError(telError); return false; }
     if (!termsAccepted) {
       setError('Para concluir, aceite os Termos de Uso e a Política de Privacidade');
       return false;
@@ -260,7 +267,7 @@ export default function RegisterPage() {
                 <div className="relative">
                   <Input id="password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" required
                     value={password} onChange={(e) => setPassword(e.target.value)}
-                    className="pr-10 border-[#D1D1D1] focus-visible:ring-[#DA291C]/30 focus-visible:border-[#DA291C] h-11" placeholder="Mínimo 6 caracteres" />
+                    className="pr-10 border-[#D1D1D1] focus-visible:ring-[#DA291C]/30 focus-visible:border-[#DA291C] h-11" placeholder="Mínimo 8 caracteres, com letras e números" />
                   <button type="button" onClick={() => setShowPassword((p) => !p)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-[#999999] hover:text-[#202020] transition-colors"
                     aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}>

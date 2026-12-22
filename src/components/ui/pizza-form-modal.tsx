@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { X, Loader2, ImagePlus, Plus, Trash2, Clock } from 'lucide-react';
 import { formatCurrencyBRL, maskCurrency, parseCurrencyBRL } from '@/lib/format';
+import { extractApiError } from '@/lib/api-error';
 
 interface Category {
   id: string;
@@ -311,7 +312,7 @@ export default function PizzaFormModal({
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data.detail ?? 'Erro ao fazer upload da imagem.');
+        throw new Error(extractApiError(data, 'Erro ao fazer upload da imagem.'));
       }
 
       const data = await res.json();
@@ -361,7 +362,7 @@ export default function PizzaFormModal({
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data.detail ?? 'Erro ao salvar pizza.');
+        throw new Error(extractApiError(data, 'Erro ao salvar pizza.'));
       }
       const savedProduct = await res.json();
       const productId = savedProduct.id || product?.id;
@@ -399,7 +400,7 @@ export default function PizzaFormModal({
         });
         if (!complexRes.ok) {
           const errorData = await complexRes.json().catch(() => ({}));
-          throw new Error(errorData.detail ?? 'Erro ao salvar tamanhos e opcionais da pizza.');
+          throw new Error(extractApiError(errorData, 'Erro ao salvar tamanhos e opcionais da pizza.'));
         }
       }
 

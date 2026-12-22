@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { CartItem } from '@/types/order';
 import { createPayment, PaymentResult } from '@/lib/payment';
+import { extractApiError } from '@/lib/api-error';
 
 type DeliveryRegion = {
   name: string;
@@ -185,7 +186,7 @@ export default function CheckoutPage() {
       );
       if (!res.ok) {
         const err = await res.json();
-        setCouponError(err.detail || 'Cupom inválido');
+        setCouponError(extractApiError(err, 'Cupom inválido'));
         setCouponDiscountCents(0);
         return;
       }

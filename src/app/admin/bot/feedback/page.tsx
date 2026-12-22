@@ -3,12 +3,13 @@
 import React, { useEffect, useState } from 'react';
 import { Star, Save, Loader2, StarHalf } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { SectionCard, Toast, PageHeader, useToast } from '../../settings/_shared';
+import { SectionCard, Toast, PageHeader, useToast, LoadErrorBanner } from '../../settings/_shared';
 import { cn } from '@/lib/utils';
 
 export default function BotFeedbackPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Configurações Locais
   const [askFeedback, setAskFeedback] = useState(true);
@@ -24,6 +25,7 @@ export default function BotFeedbackPage() {
     async function loadSettings() {
       try {
         const res = await fetch('/api/proxy/bot/settings');
+        if (!res.ok) setLoadError('Não foi possível carregar as configurações salvas do robô. Os valores abaixo são padrões da tela — salvar está bloqueado até recarregar.');
         if (res.ok) {
           const data = await res.json();
 
@@ -32,6 +34,7 @@ export default function BotFeedbackPage() {
           if (data.feedback_message) setFeedbackMessage(data.feedback_message);
         }
       } catch {
+        setLoadError('Não foi possível carregar as configurações salvas do robô. Os valores abaixo são padrões da tela — salvar está bloqueado até recarregar.');
         showToast('error', 'Erro ao carregar configurações de feedback.');
       } finally {
         setLoading(false);
@@ -43,6 +46,7 @@ export default function BotFeedbackPage() {
   // ─── Actions ────────────────────────────────────────────────────────────
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    if (loadError) { showToast('error', 'Recarregue a página: sem carregar as configurações salvas, nada é gravado.'); return; }
     setSaving(true);
     try {
       const res = await fetch('/api/proxy/bot/settings', {
@@ -81,6 +85,7 @@ export default function BotFeedbackPage() {
         description="Habilite a função de envio automático de NPS e colete avaliações valiosas dos seus clientes pós-venda via WhatsApp."
       />
       {toast && <Toast type={toast.type} message={toast.message} />}
+      {loadError && <LoadErrorBanner message={loadError} />}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-space-6">
         <SectionCard title="Pesquisa de Satisfação" icon={Star}>

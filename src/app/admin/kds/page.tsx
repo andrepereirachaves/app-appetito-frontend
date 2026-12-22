@@ -66,6 +66,7 @@ export default function KDSPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [connected, setConnected] = useState<boolean | null>(null);
   const [newOrderIds, setNewOrderIds] = useState<Set<string>>(new Set());
   const [now, setNow] = useState(new Date());
 
@@ -77,7 +78,10 @@ export default function KDSPage() {
       if (!silent) setLoading(true);
       const res = await fetch('/api/proxy/orders/');
       if (!res.ok) throw new Error('Falha ao buscar pedidos');
-      const data: Order[] = (await res.json()) || [];
+      const raw = (await res.json()) || [];
+      const data: Order[] = Array.isArray(raw) ? raw : [];
+      setConnected(true);
+      setError(null);
 
       // Filter for active kitchen orders (preparing)
       const activeOrders = data.filter((o) => o.status === 'preparing');
@@ -106,6 +110,7 @@ export default function KDSPage() {
       isFirstFetch.current = false;
       setNow(new Date());
     } catch {
+      setConnected(false);
       setError('Erro ao carregar pedidos para produção.');
     } finally {
       setLoading(false);
@@ -364,17 +369,25 @@ export default function KDSPage() {
       {/* ─── KDS Footer ─── */}
       <div className="bg-white border-t border-gray-200 px-space-8 py-space-3 flex items-center justify-between shrink-0 h-16">
         <div className="flex items-center gap-space-8">
+          {/* Estado real da última busca (BDD 22/12/2026: o selo era
+              fixo e afirmava conexão mesmo com o núcleo fora do ar). */}
           <div className="flex items-center gap-2">
-            <div className="w-2.5 h-2.5 rounded-full bg-[#2E7D32]" />
+            <div
+              className={`w-2.5 h-2.5 rounded-full ${connected ? 'bg-[#2E7D32]' : connected === false ? 'bg-[#C62828]' : 'bg-gray-300'}`}
+            />
             <span className="text-xs font-black uppercase tracking-widest text-[#202020]">
-              Monitor de Cozinha Ativo
+              {connected
+                ? 'Monitor de Cozinha Ativo'
+                : connected === false
+                  ? 'Sem conexão com o servidor'
+                  : 'Verificando conexão…'}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
             <Wifi className="h-4 w-4 text-gray-400" />
             <span className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">
-              Conectado ao PDV
+              {connected ? 'Conectado ao servidor de pedidos' : 'Desconectado do servidor de pedidos'}
             </span>
           </div>
         </div>

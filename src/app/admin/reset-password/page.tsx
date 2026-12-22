@@ -132,7 +132,7 @@ export default function ResetPasswordPage() {
                   autoComplete="new-password"
                   required
                   minLength={6}
-                  placeholder="Mínimo 6 caracteres"
+                  placeholder="Mínimo 8 caracteres, com letras e números"
                   className="pr-10 border-[#D1D1D1] focus-visible:ring-[#DA291C]/30 focus-visible:border-[#DA291C] h-11"
                 />
                 <button

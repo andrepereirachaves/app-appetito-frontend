@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { Save, Settings, Loader2, Bell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Toast, PageHeader, useToast, SectionCard, ToggleRow } from '@/app/admin/settings/_shared';
+import { Toast, PageHeader, useToast, SectionCard, ToggleRow, LoadErrorBanner } from '@/app/admin/settings/_shared';
 import { AccountSidebar } from '../shared';
 
 export default function AccountGeneralPage() {
@@ -15,6 +15,7 @@ export default function AccountGeneralPage() {
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const { toast, show: showToast } = useToast();
 
   useEffect(() => {
@@ -26,7 +27,7 @@ export default function AccountGeneralPage() {
         const pref = data?.config_json?.account_general;
         if (pref) setSettings((prev) => ({ ...prev, ...pref }));
       } catch {
-        /* ignore */
+        setLoadError('Não foi possível carregar os dados salvos. Os valores abaixo são padrões da tela, não a sua configuração — salvar está bloqueado até recarregar.');
       } finally {
         setLoading(false);
       }
@@ -36,6 +37,7 @@ export default function AccountGeneralPage() {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    if (loadError) { showToast('error', 'Recarregue a página: sem carregar os dados salvos, nada é gravado.'); return; }
     setSaving(true);
     try {
       const res = await fetch('/api/proxy/settings/restaurant');
@@ -67,6 +69,7 @@ export default function AccountGeneralPage() {
     <div className="flex flex-col gap-space-8 pb-space-12 animate-in fade-in duration-500">
       <PageHeader title="Minha Conta" description="Configurações gerais da sua conta." />
       {toast && <Toast type={toast.type} message={toast.message} />}
+      {loadError && <LoadErrorBanner message={loadError} />}
       <div className="flex gap-8">
         <AccountSidebar active="general" />
         <form onSubmit={handleSave} className="flex-1 max-w-2xl space-y-6">

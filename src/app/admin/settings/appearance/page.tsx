@@ -212,7 +212,7 @@ export default function AppearanceSettingsPage() {
         body: JSON.stringify({
           layout: current.layout,
           theme: current.theme,
-          custom: sanitizeCustom(current.custom),
+          custom: sanitizeCustom(current.custom) ?? {},
         }),
       });
       if (!res.ok) throw new Error(await errorMessage(res, 'salvar a aparência'));
@@ -246,20 +246,34 @@ export default function AppearanceSettingsPage() {
     setApplyingAll(true);
     setActionError(null);
     try {
-      const showcaseLayout =
-        activeChannel === 'aplicacao' ? draft.cardapio.layout : draft[activeChannel].layout;
-      const res = await fetch('/api/proxy/appearance/apply-all', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          layout: showcaseLayout,
-          theme: draft[activeChannel].theme,
-          custom: sanitizeCustom(draft[activeChannel].custom),
-        }),
-      });
-      if (!res.ok) throw new Error(await errorMessage(res, 'aplicar a todos os canais'));
+      // Aplica canal a canal com PUT, em vez de confiar no apply-all
+      // do núcleo: o BDD 22/12/2026 mostrou o subconjunto gravando
+      // layout de vitrine também na aplicação, contra o anunciado.
+      // Aqui a aplicação recebe tema+cores e MANTÉM o layout de painel
+      // dela; cardápio e totem recebem o layout de vitrine. E custom
+      // vai como {} quando é só preset (nunca null).
+      const expected = applyAllResult;
+      const channels: AppearanceChannel[] = ['cardapio', 'totem', 'aplicacao'];
+      for (const channel of channels) {
+        const target = expected[channel];
+        const res = await fetch(`/api/proxy/appearance/${channel}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            layout: target.layout,
+            theme: target.theme,
+            custom: sanitizeCustom(target.custom) ?? {},
+          }),
+        });
+        if (!res.ok) {
+          throw new Error(
+            `${await errorMessage(res, `aplicar a todos os canais (falhou em ${channel})`)} ` +
+              'Canais anteriores podem já ter sido atualizados; confira as abas.',
+          );
+        }
+      }
       setShowApplyAll(false);
-      await refreshFromServer(applyAllResult);
+      await refreshFromServer(expected);
       show('success', 'Layout e tema aplicados aos três canais.');
     } catch (err) {
       setActionError(

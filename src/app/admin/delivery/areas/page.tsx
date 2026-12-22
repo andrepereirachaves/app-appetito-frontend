@@ -3,12 +3,13 @@
 import React, { useEffect, useState } from 'react';
 import { Map, Save, Loader2, MapPin, Navigation2, DollarSign } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { SectionCard, Toast, PageHeader, useToast } from '../../settings/_shared';
+import { SectionCard, Toast, PageHeader, useToast, LoadErrorBanner } from '../../settings/_shared';
 import { cn } from '@/lib/utils';
 
 export default function DeliveryAreasPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Delivery Logic Type
   const [deliveryType, setDeliveryType] = useState<'radius' | 'neighborhoods'>('radius');
@@ -37,8 +38,11 @@ export default function DeliveryAreasPage() {
           if (deliv.ratePerKm) setRatePerKm(deliv.ratePerKm);
           if (deliv.maxDistance) setMaxDistance(deliv.maxDistance);
           if (deliv.estimatedTime) setEstimatedTime(deliv.estimatedTime);
+        } else {
+          setLoadError('Não foi possível carregar os dados salvos. Os valores abaixo são padrões da tela, não a sua configuração — salvar está bloqueado até recarregar.');
         }
       } catch {
+        setLoadError('Não foi possível carregar os dados salvos. Os valores abaixo são padrões da tela, não a sua configuração — salvar está bloqueado até recarregar.');
         showToast('error', 'Erro ao carregar configurações.');
       } finally {
         setLoading(false);
@@ -50,6 +54,7 @@ export default function DeliveryAreasPage() {
   // ─── Actions ────────────────────────────────────────────────────────────
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    if (loadError) { showToast('error', 'Recarregue a página: sem carregar os dados salvos, nada é gravado.'); return; }
     setSaving(true);
     try {
       // First we need to fetch the existing whole config json
@@ -97,6 +102,7 @@ export default function DeliveryAreasPage() {
         description="Determine como as taxas de entrega são calculadas: por raio geográfico ou por tabela fixa de bairros."
       />
       {toast && <Toast type={toast.type} message={toast.message} />}
+      {loadError && <LoadErrorBanner message={loadError} />}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-space-6">
         <SectionCard title="Configuração de Cálculo" icon={Map}>

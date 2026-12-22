@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { Save, Loader2, MessageCircle, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { SectionCard, Toast, PageHeader, useToast } from '../../settings/_shared';
+import { SectionCard, Toast, PageHeader, useToast, LoadErrorBanner } from '../../settings/_shared';
 
 const MESSAGE_TEMPLATES = [
   {
@@ -43,6 +43,7 @@ const MESSAGE_TEMPLATES = [
 export default function BotMessagesPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Configurações Locais
   const [messages, setMessages] = useState<Record<string, string>>({});
@@ -54,6 +55,7 @@ export default function BotMessagesPage() {
     async function loadSettings() {
       try {
         const res = await fetch('/api/proxy/bot/settings');
+        if (!res.ok) setLoadError('Não foi possível carregar as configurações salvas do robô. Os valores abaixo são padrões da tela — salvar está bloqueado até recarregar.');
         if (res.ok) {
           const data = await res.json();
 
@@ -66,6 +68,7 @@ export default function BotMessagesPage() {
           setMessages(loaded);
         }
       } catch {
+        setLoadError('Não foi possível carregar as configurações salvas do robô. Os valores abaixo são padrões da tela — salvar está bloqueado até recarregar.');
         showToast('error', 'Erro ao carregar mensagens.');
       } finally {
         setLoading(false);
@@ -77,6 +80,7 @@ export default function BotMessagesPage() {
   // ─── Actions ────────────────────────────────────────────────────────────
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    if (loadError) { showToast('error', 'Recarregue a página: sem carregar as configurações salvas, nada é gravado.'); return; }
     setSaving(true);
     try {
       const res = await fetch('/api/proxy/bot/settings', {
@@ -115,6 +119,7 @@ export default function BotMessagesPage() {
         description="Modifique as mensagens automáticas disparadas em cada fase do funil de pedidos."
       />
       {toast && <Toast type={toast.type} message={toast.message} />}
+      {loadError && <LoadErrorBanner message={loadError} />}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-space-6">
         <div className="lg:col-span-2">

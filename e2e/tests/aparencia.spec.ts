@@ -5,8 +5,10 @@ import { sealData } from 'iron-session';
 // page.route no caminho do proxy (/api/proxy/appearance...).
 // O proxy de verdade (sem /api/v1 + JWT da sessão) é exercitado pelo
 // build/uso real contra o núcleo; aqui validamos a tela e o contrato
-// que ela envia: GET /appearance, PUT /appearance/{canal} e
-// POST /appearance/apply-all.
+// que ela envia: GET /appearance e PUT /appearance/{canal}. Aplicar a
+// todos grava os três canais com PUT (BDD 22/12/2026: o apply-all do
+// subconjunto gravava layout de vitrine na aplicação; preset vai com
+// custom {}, nunca null).
 
 const sessionPassword = 'test-only-session-secret-with-more-than-32-characters';
 
@@ -108,14 +110,21 @@ test.describe('Aparência — layouts e temas por canal', () => {
     await expect(dialog.getByTestId('preview-totem')).toBeVisible();
     await expect(dialog.getByTestId('preview-aplicacao')).toBeVisible();
     // Nada gravado antes de confirmar.
-    expect(calls.filter((c) => c.method === 'POST')).toHaveLength(0);
+    expect(calls.filter((c) => c.method === 'PUT')).toHaveLength(0);
 
     await dialog.getByRole('button', { name: 'Confirmar e aplicar aos três' }).click();
     await expect(page.getByText('Layout e tema aplicados aos três canais.')).toBeVisible();
 
-    const post = calls.find((c) => c.method === 'POST');
-    expect(post?.path).toBe('/appearance/apply-all');
-    expect(post?.body).toMatchObject({ layout: 'layout-09', theme: 'claro', custom: null });
+    const puts = calls.filter((c) => c.method === 'PUT');
+    expect(puts.map((c) => c.path)).toEqual([
+      '/appearance/cardapio',
+      '/appearance/totem',
+      '/appearance/aplicacao',
+    ]);
+    expect(puts[0]?.body).toMatchObject({ layout: 'layout-09', theme: 'claro', custom: {} });
+    expect(puts[1]?.body).toMatchObject({ layout: 'layout-09', theme: 'claro', custom: {} });
+    // Aplicação mantém o layout de painel dela, nunca o de vitrine.
+    expect(puts[2]?.body).toMatchObject({ layout: 'painel-lateral', theme: 'claro', custom: {} });
   });
 
   test('erro 503 do núcleo é mostrado sem fingir que salvou', async ({ page }) => {

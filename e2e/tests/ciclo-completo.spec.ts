@@ -40,7 +40,7 @@ test.describe('OC-17 ciclo completo — painel', () => {
     await page.getByLabel('Estado').fill('MA').catch(() => {});
     await page.getByRole('button', { name: 'Continuar' }).click();
     await page.getByLabel('Nome da Loja').fill('Teste Burger');
-    await page.getByLabel(/CNPJ|CPF/).fill('00.000.000/0001-00');
+    await page.getByLabel(/CNPJ|CPF/).fill('11.222.333/0001-81');
     await page.getByLabel('WhatsApp').fill('(98) 99999-9999');
     await page.getByLabel(/Li e aceito os/).check();
     await page.getByRole('button', { name: 'Criar Conta Grátis' }).click();
@@ -96,6 +96,7 @@ test.describe('OC-17 ciclo completo — painel', () => {
     expect(categoryBody).toMatchObject({ name: 'Lanches' });
 
     await page.getByRole('button', { name: 'Adicionar Item' }).first().click();
+    await page.getByRole('heading', { name: 'Item Principal' }).click();
     await page.getByPlaceholder('Ex: Big Smash Burger').fill('X-Burger');
     await page.getByPlaceholder('0,00').fill('25,00');
     await page.getByRole('button', { name: /Criar produto|Salvar produto|Salvar/ }).click();
@@ -195,6 +196,6 @@ test.describe('OC-17 ciclo completo — painel', () => {
     await page.goto('/admin/settings/account/invoices');
     await expect(page.getByText('Pago')).toBeVisible();
     await expect(page.getByText(/59,00/)).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Abrir fatura' })).toHaveAttribute('href', 'https://invoice.example.test/in_ciclo_1');
+    await expect(page.getByRole('link', { name: /Abrir fatura na Stripe/ })).toHaveAttribute('href', 'https://invoice.example.test/in_ciclo_1');
   });
 });

@@ -12,14 +12,17 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  // Somente variaveis NAO secretas. BACKEND_URL abaixo e placeholder:
-  // trocar pela URL publica HTTPS do nucleo antes de qualquer deploy.
+  // Somente variaveis NAO secretas. BACKEND_URL e a URL publica do
+  // nucleo de teste (BDD 22/12/2026: o Worker publicado apontava para
+  // host inexistente e o login falhava disfarcado de credenciais
+  // invalidas — conferir esta var no painel da Cloudflare a cada
+  // republicacao; var definida no painel sobrescreve o arquivo).
   // Segredos (SESSION_SECRET, INTERNAL_PROXY_SECRET) NUNCA entram aqui:
   // usar `wrangler secret put <NOME>`.
   // NEXT_PUBLIC_* sao embutidas no build (build-time), nao sao vars de
   // runtime: definir no ambiente antes de `npm run build:cf`.
   "vars": {
-    "BACKEND_URL": "https://backend.exemplo.invalid"
+    "BACKEND_URL": "https://appetito-nucleo-teste.appetito-app.workers.dev"
   },
   "observability": {
     "enabled": true

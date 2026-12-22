@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { X, Sparkles, Loader2, ArrowRight, Check } from 'lucide-react';
 import { toast } from 'sonner';
+import { extractApiError } from '@/lib/api-error';
 
 interface LocalProduct {
   id: string;
@@ -74,7 +75,7 @@ export default function CatalogEnhancerModal({
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.detail || 'Erro ao aplicar sugestão.');
+        throw new Error(extractApiError(err, 'Erro ao aplicar sugestão.'));
       }
 
       toast.success(`✨ "${suggestion.suggestedName}" aplicado com sucesso!`);

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { Plus, Loader2, Minus, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Toast, PageHeader, useToast } from '@/app/admin/settings/_shared';
+import { Toast, PageHeader, useToast, LoadErrorBanner } from '@/app/admin/settings/_shared';
 import { cn } from '@/lib/utils';
 
 // ─── Component ──────────────────────────────────────────────────────────────
@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 export default function SalonManagementPage() {
   const [loading, setLoading] = useState(true);
   const [savingSettings, setSavingSettings] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Settings States
   const [hasSalonService, setHasSalonService] = useState<boolean>(true);
@@ -41,8 +42,11 @@ export default function SalonManagementPage() {
         if (salon.hasWaiters !== undefined) setHasWaiters(salon.hasWaiters);
         if (salon.operationMode !== undefined) setOperationMode(salon.operationMode);
         if (salon.serviceModes !== undefined) setServiceModes(salon.serviceModes);
+      } else {
+        setLoadError('Não foi possível carregar os dados salvos. Os valores abaixo são padrões da tela, não a sua configuração — salvar está bloqueado até recarregar.');
       }
     } catch {
+      setLoadError('Não foi possível carregar os dados salvos. Os valores abaixo são padrões da tela, não a sua configuração — salvar está bloqueado até recarregar.');
       showToast('error', 'Erro ao carregar configurações do salão.');
     } finally {
       setLoading(false);
@@ -58,6 +62,7 @@ export default function SalonManagementPage() {
   };
 
   const handleSaveSettings = async () => {
+    if (loadError) { showToast('error', 'Recarregue a página: sem carregar os dados salvos, nada é gravado.'); return; }
     setSavingSettings(true);
 
     const payload = {
@@ -110,6 +115,7 @@ export default function SalonManagementPage() {
       />
 
       {toast && <Toast type={toast.type} message={toast.message} />}
+      {loadError && <LoadErrorBanner message={loadError} />}
 
       <div className="flex flex-col gap-space-8">
         {/* ─── SETTINGS SECTION ─── */}

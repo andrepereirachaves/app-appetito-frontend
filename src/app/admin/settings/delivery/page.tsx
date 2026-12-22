@@ -6,6 +6,7 @@ import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SectionCard, Toast, PageHeader, InfoCard, useToast } from '../_shared';
+import { extractApiError } from '@/lib/api-error';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -155,7 +156,7 @@ export default function DeliverySettingsPage() {
 
       if (!patch.ok) {
         const err = await patch.json().catch(() => ({}));
-        throw new Error(err.detail ?? 'Erro ao salvar');
+        throw new Error(extractApiError(err, 'Erro ao salvar'));
       }
       showToast('success', 'Zonas de entrega salvas com sucesso!');
     } catch (err: unknown) {

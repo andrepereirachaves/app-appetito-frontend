@@ -6,6 +6,7 @@ import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/form-field';
 import { SectionCard, Toast, PageHeader, InfoCard, useToast } from '../_shared';
+import { extractApiError } from '@/lib/api-error';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -127,7 +128,7 @@ export default function SocialPage() {
 
       if (!patch.ok) {
         const err = await patch.json().catch(() => ({}));
-        throw new Error(err.detail ?? 'Erro ao salvar');
+        throw new Error(extractApiError(err, 'Erro ao salvar'));
       }
       showToast('success', 'Links salvos com sucesso!');
     } catch (err: unknown) {

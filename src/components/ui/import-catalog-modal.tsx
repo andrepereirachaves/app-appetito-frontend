@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { X, Upload, Link as LinkIcon, Loader2, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { extractApiError } from '@/lib/api-error';
 
 interface ImportCatalogModalProps {
   isOpen: boolean;
@@ -63,7 +64,7 @@ export default function ImportCatalogModal({
       if (!res.ok) {
         const errorData = await res.json().catch(() => ({}));
         throw new Error(
-          errorData.detail || 'Erro na importação. Verifique os dados e tente novamente.',
+          extractApiError(errorData, 'Erro na importação. Verifique os dados e tente novamente.'),
         );
       }
 

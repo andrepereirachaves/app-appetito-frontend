@@ -5,6 +5,7 @@ import { cookies } from 'next/headers';
 import { sessionOptions, SessionData } from '@/lib/session';
 import { getBackendUrl } from '@/lib/backend-url';
 import { PRIVACY_VERSION, TERMS_VERSION } from '@/lib/legal';
+import { documentError, isValidEmail, passwordError, phoneError } from '@/lib/validation';
 
 export interface RegisterData {
   email: string;
@@ -37,9 +38,17 @@ export async function registerAction(data: RegisterData) {
   if (!email || !password || !name) {
     return { error: 'Preencha todos os campos obrigatórios' };
   }
-  if (password.length < 8) {
-    return { error: 'A senha deve ter no mínimo 8 caracteres' };
+  // BDD 22/12/2026: e-mail inválido, senha fraca e documento/telefone
+  // "123" eram aceitos. Validação repetida no servidor, não só na tela.
+  if (!isValidEmail(email)) {
+    return { error: 'Informe um e-mail válido (ex.: voce@empresa.com.br)' };
   }
+  const weak = passwordError(password);
+  if (weak) return { error: weak };
+  const docError = documentError(data.document || '');
+  if (docError) return { error: docError };
+  const telError = phoneError(data.phone || '');
+  if (telError) return { error: telError };
   // OC-19: sem aceite das versoes vigentes, o cadastro nao conclui.
   // A validacao e repetida aqui no servidor; nao confiamos so na tela.
   if (

@@ -18,6 +18,7 @@ import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/form-field';
 import { Toast, PageHeader, useToast, Toggle } from '@/app/admin/settings/_shared';
 import { cn } from '@/lib/utils';
+import { extractApiError } from '@/lib/api-error';
 
 interface Coupon {
   id: string;
@@ -91,7 +92,7 @@ function CouponModal({
 
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.detail ?? 'Erro ao salvar cupom');
+        throw new Error(extractApiError(errData, 'Erro ao salvar cupom'));
       }
 
       onSaved();
