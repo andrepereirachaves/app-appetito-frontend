@@ -48,6 +48,13 @@ async function proxy(request: NextRequest, { params }: { params: Promise<{ path:
     if (CARTAODIGITAL_URL) {
       targetUrl = new URL(`/${microPath}`, CARTAODIGITAL_URL);
     }
+  } else if (pathSegments[0] === 'appearance' && BACKEND_URL) {
+    // Aparência (layouts/temas): o núcleo expõe /appearance SEM o prefixo
+    // /api/v1 (achado da OC-16: o núcleo não tem esse prefixo). Correção
+    // restrita a este caminho para a tela de Aparência funcionar de
+    // verdade; as demais rotas seguem com /api/v1 até a correção geral
+    // do proxy ser feita e testada rota a rota.
+    targetUrl = new URL(`/${pathParams}`, BACKEND_URL);
   } else if (BACKEND_URL) {
     // Default: forward to main FastAPI backend (port 8000)
     targetUrl = new URL(`/api/v1/${pathParams}`, BACKEND_URL);
@@ -77,6 +84,15 @@ async function proxy(request: NextRequest, { params }: { params: Promise<{ path:
   // encrypted session token stays on this server-to-server request.
   if (pathSegments[0] === 'subscriptions' && session.accessToken) {
     headers.set('Authorization', `Bearer ${session.accessToken}`);
+  }
+  // Appearance is owner/manager-only in the nucleus and validates the
+  // logged-in user's bearer token. Never forward a browser-supplied
+  // Authorization header here: only the encrypted session token counts.
+  if (pathSegments[0] === 'appearance') {
+    headers.delete('authorization');
+    if (session.accessToken) {
+      headers.set('Authorization', `Bearer ${session.accessToken}`);
+    }
   }
   // Authorize the X-User-Id fallback so the backend can accept it.
   if (PROXY_SECRET) {
