@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Bot, Save, Loader2, Trash2, Play, RefreshCcw, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Toast, PageHeader, useToast, ToggleRow } from '../../settings/_shared';
+import { Toast, PageHeader, useToast, ToggleRow, LoadErrorBanner } from '../../settings/_shared';
 import { cn } from '@/lib/utils';
 
 const TABS = [
@@ -125,6 +125,7 @@ function playAudioTone(soundName: 'som1' | 'som2' | 'none') {
 export default function BotSettingsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<TabId>('interaction');
   const [activePromoDay, setActivePromoDay] = useState<string>('dom');
 
@@ -175,6 +176,7 @@ export default function BotSettingsPage() {
     async function loadSettings() {
       try {
         const res = await fetch('/api/proxy/bot/settings');
+        if (!res.ok) setLoadError('Não foi possível carregar as configurações salvas do robô. Os valores abaixo são padrões da tela — salvar está bloqueado até recarregar.');
         if (res.ok) {
           const data = await res.json();
 
@@ -226,6 +228,7 @@ export default function BotSettingsPage() {
           }
         }
       } catch {
+        setLoadError('Não foi possível carregar as configurações salvas do robô. Os valores abaixo são padrões da tela — salvar está bloqueado até recarregar.');
         showToast('error', 'Erro ao carregar configurações do robô.');
       } finally {
         setLoading(false);
@@ -237,6 +240,7 @@ export default function BotSettingsPage() {
   // ─── Actions ────────────────────────────────────────────────────────────
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    if (loadError) { showToast('error', 'Recarregue a página: sem carregar as configurações salvas, nada é gravado.'); return; }
     setSaving(true);
     try {
       const res = await fetch('/api/proxy/bot/settings', {
@@ -349,6 +353,7 @@ export default function BotSettingsPage() {
       />
 
       {toast && <Toast type={toast.type} message={toast.message} />}
+      {loadError && <LoadErrorBanner message={loadError} />}
 
       <form onSubmit={handleSave} className="flex flex-col md:flex-row gap-space-6 items-start">
         {/* ─── Sidebar de Abas Verticais ───────────────────────────────────── */}
@@ -405,7 +410,7 @@ export default function BotSettingsPage() {
 
               <ToggleRow
                 label="Enviar pesquisa CSAT (Pesquisa de satisfação) para clientes"
-                description="Saiba qual o nível de satisfação dos seus clientes com o robô Anota AI enviando uma pesquisa"
+                description="Saiba qual o nível de satisfação dos seus clientes com o robô do Appetito enviando uma pesquisa"
                 checked={sendCsat}
                 onChange={setSendCsat}
               />
@@ -440,7 +445,7 @@ export default function BotSettingsPage() {
 
               <ToggleRow
                 label="Envio automático da Nota Fiscal via WhatsApp"
-                description="Permite que o Robô Anota AI envie a nota fiscal automaticamente para os clientes via WhatsApp."
+                description="Permite que o Robô do Appetito envie a nota fiscal automaticamente para os clientes via WhatsApp."
                 checked={autoSendInvoice}
                 onChange={setAutoSendInvoice}
               />

@@ -43,6 +43,31 @@ export function Toast({ type, message }: { type: 'success' | 'error'; message: s
   );
 }
 
+
+// ─── LoadErrorBanner ──────────────────────────────────────────────────────────
+
+/**
+ * Aviso persistente de falha ao carregar (BDD 22/12/2026): telas que só
+ * mostravam toast passageiro deixavam valores padrão parecendo dados
+ * reais. O banner fica na tela e diz que nada abaixo é dado salvo.
+ */
+export function LoadErrorBanner({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  return (
+    <div
+      role="alert"
+      className="flex flex-wrap items-center gap-3 rounded-radius-lg border border-status-error/40 bg-status-error/10 px-space-4 py-space-3 text-text-sm font-medium text-status-error"
+    >
+      <AlertCircle className="h-4 w-4 shrink-0" />
+      <span className="flex-1">{message}</span>
+      {onRetry && (
+        <button type="button" onClick={onRetry} className="font-bold underline underline-offset-2">
+          Tentar novamente
+        </button>
+      )}
+    </div>
+  );
+}
+
 // ─── SectionCard ──────────────────────────────────────────────────────────────
 
 export function SectionCard({

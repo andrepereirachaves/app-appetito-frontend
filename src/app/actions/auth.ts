@@ -4,6 +4,7 @@ import { getIronSession } from 'iron-session';
 import { cookies } from 'next/headers';
 import { sessionOptions, SessionData } from '@/lib/session';
 import { getBackendUrl } from '@/lib/backend-url';
+import { passwordError } from '@/lib/validation';
 import { redirect } from 'next/navigation';
 
 // Arquitetura fechada em 15/12/2026: o frontend nunca fala direto com o
@@ -41,10 +42,21 @@ export async function loginAction(formData: FormData) {
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      if (response.status === 403 || errorData.detail === 'email_not_confirmed') {
+      const detail = errorData?.detail;
+      const code = typeof detail === 'object' && detail !== null ? detail.code : detail;
+      if (response.status === 403 || code === 'email_not_confirmed') {
         return { error: 'Confirme seu e-mail antes de entrar' };
       }
-      return { error: 'Credenciais inválidas' };
+      // Só recusa de credencial vira "Credenciais inválidas". Núcleo
+      // fora do ar, rota errada (404) ou 5xx é indisponibilidade —
+      // nunca culpar a senha do usuário (BDD 22/12/2026).
+      if (response.status === 401 || response.status === 422) {
+        return { error: 'Credenciais inválidas' };
+      }
+      return {
+        error:
+          'Servidor de autenticação indisponível no momento. Sua senha não foi recusada; tente novamente em instantes.',
+      };
     }
 
     data = await response.json();
@@ -170,7 +182,14 @@ export async function forgotPasswordAction(formData: FormData) {
       body: JSON.stringify({ email }),
       cache: 'no-store',
     });
-    if (!response.ok) return { error: 'Erro ao enviar email de recuperação' };
+    if (!response.ok) {
+      return {
+        error:
+          response.status >= 500 || response.status === 404
+            ? 'Recuperação de senha indisponível no momento. Tente novamente em instantes ou fale com o suporte.'
+            : 'Erro ao enviar email de recuperação',
+      };
+    }
     return { success: true };
   } catch {
     return { error: 'Erro ao conectar com o servidor' };
@@ -179,9 +198,8 @@ export async function forgotPasswordAction(formData: FormData) {
 
 export async function resetPasswordAction(recoveryToken: string | null, formData: FormData) {
   const password = formData.get('password') as string;
-  if (!password || password.length < 8) {
-    return { error: 'A senha deve ter no mínimo 8 caracteres' };
-  }
+  const weak = passwordError(password || '');
+  if (weak) return { error: weak };
   if (!recoveryToken) {
     return { error: 'Link inválido ou expirado. Solicite um novo link de recuperação.' };
   }

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { TrendingUp, TrendingDown, DollarSign, Receipt, Loader2 } from 'lucide-react';
-import { PageHeader, SectionCard, Toast, useToast } from '@/app/admin/settings/_shared';
+import { PageHeader, SectionCard, Toast, useToast, LoadErrorBanner } from '@/app/admin/settings/_shared';
 import { cn } from '@/lib/utils';
 
 interface FinanceSummary {
@@ -17,6 +17,7 @@ export default function AdvancedFinancePage() {
   const [data, setData] = useState<FinanceSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [period, setPeriod] = useState<'month' | 'all'>('month');
+  const [loadError, setLoadError] = useState<string | null>(null);
   const { toast, show: showToast } = useToast();
 
   useEffect(() => {
@@ -24,8 +25,16 @@ export default function AdvancedFinancePage() {
       try {
         setLoading(true);
         const res = await fetch(`/api/proxy/finance/summary?period=${period}`);
-        if (res.ok) setData(await res.json());
+        if (res.ok) {
+          setData(await res.json());
+          setLoadError(null);
+        } else {
+          setData(null);
+          setLoadError('Não foi possível carregar os dados financeiros. Os zeros abaixo não são o seu faturamento.');
+        }
       } catch {
+        setData(null);
+        setLoadError('Não foi possível carregar os dados financeiros. Os zeros abaixo não são o seu faturamento.');
         showToast('error', 'Erro ao carregar dados financeiros.');
       } finally {
         setLoading(false);
@@ -49,6 +58,7 @@ export default function AdvancedFinancePage() {
       <PageHeader title="Financeiro" description="Gestão financeira avançada do seu restaurante." />
 
       {toast && <Toast type={toast.type} message={toast.message} />}
+      {loadError && <LoadErrorBanner message={loadError} />}
 
       <div className="flex gap-2">
         {(['month', 'all'] as const).map((p) => (

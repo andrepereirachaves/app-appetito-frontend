@@ -6,72 +6,94 @@ import { Button } from '@/components/ui/button';
 import { SectionCard, PageHeader, useToast, Toast } from '../../settings/_shared';
 import { cn } from '@/lib/utils';
 
-// Mock para simulação enquantos os analytics do backend não chegam
-const MOCK_REPORTS = [
-  {
-    id: '1',
-    name: 'João Silva',
-    vehicle: 'motorcycle',
-    completed: 45,
-    total_revenue: 650.0,
-    avg_time: '22m',
-    status: 'active',
-  },
-  {
-    id: '2',
-    name: 'Carlos Antunes',
-    vehicle: 'bicycle',
-    completed: 12,
-    total_revenue: 144.0,
-    avg_time: '35m',
-    status: 'active',
-  },
-  {
-    id: '3',
-    name: 'Pedro Moto',
-    vehicle: 'motorcycle',
-    completed: 89,
-    total_revenue: 1250.5,
-    avg_time: '18m',
-    status: 'inactive',
-  },
-];
+interface CourierReport {
+  id: string;
+  name: string;
+  vehicle: string;
+  completed: number;
+  total_revenue: number;
+  avg_time: string;
+  status: string;
+}
 
 export default function DeliveryReportsPage() {
   const [loading, setLoading] = useState(true);
   const [period, setPeriod] = useState('today');
-  const [data, setData] = useState(MOCK_REPORTS);
+  const [data, setData] = useState<CourierReport[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  // Configurações Locais
   const { toast } = useToast();
 
-  // ─── Data Fetching ──────────────────────────────────────────────────────
+  // Dados reais do núcleo (BDD 22/12/2026: a tela exibia entregadores
+  // fictícios fixos no código, sem chamar API). Sem resposta válida,
+  // erro/vazio honestos — nunca número inventado.
   useEffect(() => {
-    // Simulando load
-    const timer = setTimeout(() => {
-      setLoading(false);
-      if (period === 'today') {
-        setData(
-          MOCK_REPORTS.map((r) => ({
-            ...r,
-            completed: Math.floor(r.completed / 7),
-            total_revenue: r.total_revenue / 7,
-          })),
-        );
-      } else if (period === 'week') {
-        setData(MOCK_REPORTS);
-      } else {
-        setData(
-          MOCK_REPORTS.map((r) => ({
-            ...r,
-            completed: r.completed * 4,
-            total_revenue: r.total_revenue * 4,
-          })),
-        );
+    let cancelled = false;
+    async function fetchReports() {
+      setLoading(true);
+      try {
+        const res = await fetch(`/api/proxy/delivery/reports?period=${period}`, {
+          cache: 'no-store',
+        });
+        if (!res.ok) throw new Error(`status ${res.status}`);
+        const payload = await res.json();
+        const rows = Array.isArray(payload)
+          ? payload
+          : Array.isArray(payload?.reports)
+            ? payload.reports
+            : Array.isArray(payload?.data)
+              ? payload.data
+              : null;
+        if (!rows) throw new Error('Resposta inesperada do servidor');
+        if (!cancelled) {
+          setData(
+            rows.map((row: Record<string, unknown>, index: number) => ({
+              id: String(row.id ?? row.courier_id ?? index),
+              name: String(row.name ?? row.courier_name ?? 'Entregador'),
+              vehicle: String(row.vehicle ?? row.vehicle_type ?? ''),
+              completed: Number(row.completed ?? row.completed_deliveries ?? row.deliveries ?? 0),
+              total_revenue: Number(row.total_revenue ?? row.revenue ?? row.total_fees ?? 0),
+              avg_time:
+                typeof row.avg_time === 'string'
+                  ? row.avg_time
+                  : row.avg_time_minutes != null
+                    ? `${row.avg_time_minutes} min`
+                    : '—',
+              status: String(row.status ?? 'active'),
+            })),
+          );
+          setLoadError(null);
+        }
+      } catch {
+        if (!cancelled) {
+          setData([]);
+          setLoadError(
+            'Não foi possível carregar o relatório de entregadores. Nenhum número abaixo é real enquanto isso não carregar.',
+          );
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-    }, 800);
-    return () => clearTimeout(timer);
+    }
+    fetchReports();
+    return () => {
+      cancelled = true;
+    };
   }, [period]);
+
+  function exportCsv() {
+    const header = 'entregador;veiculo;entregas_concluidas;tempo_medio;repasse';
+    const lines = data.map((row) =>
+      [row.name, row.vehicle, row.completed, row.avg_time, row.total_revenue.toFixed(2)].join(';'),
+    );
+    const blob = new Blob([[header, ...lines].join('\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `relatorio-entregadores-${period}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
 
   if (loading) {
     return (
@@ -94,6 +116,11 @@ export default function DeliveryReportsPage() {
         description="Acompanhe a produtividade e o repasse (taxa de entrega) gerado pelos seus entregadores no período selecionado."
       />
       {toast && <Toast type={toast.type} message={toast.message} />}
+      {loadError && (
+        <div role="alert" className="rounded-radius-lg border border-status-error/40 bg-status-error/10 px-space-4 py-space-3 text-text-sm font-medium text-status-error">
+          {loadError}
+        </div>
+      )}
 
       <div className="flex flex-col gap-space-6">
         {/* Filters */}
@@ -116,6 +143,9 @@ export default function DeliveryReportsPage() {
           </div>
 
           <Button
+            type="button"
+            onClick={exportCsv}
+            disabled={data.length === 0}
             variant="outline"
             className="border-border-default text-text-secondary hover:text-action-primary hover:bg-action-primary/5 h-9"
           >
@@ -154,7 +184,9 @@ export default function DeliveryReportsPage() {
               <Clock className="w-5 h-5 text-status-warning" />
               <span className="font-semibold text-sm">Tempo Médio (Geral)</span>
             </div>
-            <span className="text-3xl font-bold text-text-primary">24 min</span>
+            <span className="text-3xl font-bold text-text-primary">
+              {data.length === 0 ? '—' : data.map((r) => r.avg_time).filter((v) => v !== '—')[0] ?? '—'}
+            </span>
           </div>
         </div>
 
@@ -171,6 +203,15 @@ export default function DeliveryReportsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border-subtle bg-surface-card">
+                {data.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="px-6 py-8 text-center text-text-secondary">
+                      {loadError
+                        ? 'Relatório indisponível no momento.'
+                        : 'Nenhuma entrega registrada neste período.'}
+                    </td>
+                  </tr>
+                )}
                 {data.map((row) => (
                   <tr key={row.id} className="hover:bg-surface-subtle/50 transition-colors">
                     <td className="px-6 py-4 flex items-center gap-3">

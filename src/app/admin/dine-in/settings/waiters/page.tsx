@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/form-field';
 import { Toast, PageHeader, useToast } from '@/app/admin/settings/_shared';
+import { extractApiError } from '@/lib/api-error';
 
 interface Waiter {
   id: string;
@@ -54,7 +55,7 @@ function WaiterModal({
 
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.detail ?? 'Erro ao salvar garçom');
+        throw new Error(extractApiError(errData, 'Erro ao salvar garçom'));
       }
 
       if (waiter) {

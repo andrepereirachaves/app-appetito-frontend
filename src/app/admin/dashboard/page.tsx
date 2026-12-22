@@ -10,8 +10,6 @@ import {
   ArrowRight,
   RefreshCw,
   Loader2,
-  ArrowUpRight,
-  ArrowDownRight,
   LayoutDashboard,
   MenuSquare,
   Bike,
@@ -28,7 +26,7 @@ interface FinanceSummary {
 }
 
 function formatCurrency(v: number) {
-  return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
 // ─── KPI Card ─────────────────────────────────────────────────────────────────
@@ -40,7 +38,6 @@ function KpiCard({
   icon: Icon,
   iconBg,
   iconColor,
-  trend,
   loading,
 }: {
   title: string;
@@ -49,7 +46,6 @@ function KpiCard({
   icon: React.ElementType;
   iconBg: string;
   iconColor: string;
-  trend?: { value: string; up: boolean };
   loading: boolean;
 }) {
   return (
@@ -74,19 +70,6 @@ function KpiCard({
           <Icon className={`h-5 w-5 ${iconColor}`} />
         </div>
       </div>
-      {trend && !loading && (
-        <div className="mt-3 pt-3 border-t border-border-subtle flex items-center gap-1">
-          {trend.up ? (
-            <ArrowUpRight className="h-3.5 w-3.5 text-green-500 shrink-0" />
-          ) : (
-            <ArrowDownRight className="h-3.5 w-3.5 text-red-500 shrink-0" />
-          )}
-          <span className={`text-xs font-semibold ${trend.up ? 'text-green-600' : 'text-red-500'}`}>
-            {trend.value}
-          </span>
-          <span className="text-xs text-text-muted ml-0.5">vs. ontem</span>
-        </div>
-      )}
     </div>
   );
 }
@@ -141,6 +124,7 @@ export default function DashboardPage() {
   const [totalCustomers, setTotalCustomers] = React.useState<number | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [lastUpdated, setLastUpdated] = React.useState<string>('');
+  const [metricsError, setMetricsError] = React.useState(false);
 
   const [subStatus, setSubStatus] = React.useState<{ status: string; trial_end: string | null; past_due_since: string | null } | null>(null);
 
@@ -151,14 +135,39 @@ export default function DashboardPage() {
         fetch('/api/proxy/customers'),
         fetch('/api/proxy/subscriptions/status'),
       ]);
-      if (financeRes.ok) setSummary(await financeRes.json());
-      if (customersRes.ok) setTotalCustomers((await customersRes.json()).length);
+      // Sem tendências inventadas e sem zero disfarçado: fonte que
+      // falhou vira aviso de indisponibilidade (BDD 22/12/2026).
+      let failed = false;
+      if (financeRes.ok) {
+        const finance = await financeRes.json();
+        // Resumo incompleto não vira número nem quebra a tela.
+        if (
+          finance &&
+          typeof finance.total_revenue === 'number' &&
+          typeof finance.total_orders === 'number' &&
+          typeof finance.avg_ticket === 'number'
+        ) {
+          setSummary(finance);
+        } else {
+          setSummary(null);
+          failed = true;
+        }
+      }
+      else { setSummary(null); failed = true; }
+      if (customersRes.ok) {
+        const customers = await customersRes.json();
+        setTotalCustomers(Array.isArray(customers) ? customers.length : null);
+        if (!Array.isArray(customers)) failed = true;
+      } else { setTotalCustomers(null); failed = true; }
       if (subRes.ok) setSubStatus(await subRes.json());
+      setMetricsError(failed);
       setLastUpdated(
         new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
       );
     } catch {
-      // silently fail
+      setSummary(null);
+      setTotalCustomers(null);
+      setMetricsError(true);
     } finally {
       setLoading(false);
     }
@@ -175,39 +184,35 @@ export default function DashboardPage() {
   const KPIS = [
     {
       title: 'Pedidos hoje',
-      value: summary?.total_orders?.toString() ?? '0',
+      value: summary?.total_orders?.toString() ?? '—',
       subtitle: 'pedidos recebidos',
       icon: ShoppingBag,
       iconBg: 'bg-[#DA291C]/10',
       iconColor: 'text-[#DA291C]',
-      trend: { value: '+12%', up: true },
     },
     {
       title: 'Faturamento',
-      value: summary ? formatCurrency(summary.total_revenue) : 'R$ 0,00',
+      value: summary ? formatCurrency(summary.total_revenue) : '—',
       subtitle: 'receita do dia',
       icon: TrendingUp,
       iconBg: 'bg-[#FFC72E]/15',
       iconColor: 'text-amber-600',
-      trend: { value: '+8%', up: true },
     },
     {
       title: 'Clientes',
-      value: totalCustomers?.toString() ?? '0',
+      value: totalCustomers?.toString() ?? '—',
       subtitle: 'na carteira total',
       icon: Users,
       iconBg: 'bg-blue-50',
       iconColor: 'text-blue-500',
-      trend: { value: '-2%', up: false },
     },
     {
       title: 'Ticket médio',
-      value: summary ? formatCurrency(summary.avg_ticket) : 'R$ 0,00',
+      value: summary ? formatCurrency(summary.avg_ticket) : '—',
       subtitle: 'por pedido hoje',
       icon: Receipt,
       iconBg: 'bg-green-50',
       iconColor: 'text-green-500',
-      trend: { value: '+5%', up: true },
     },
   ];
 
@@ -333,6 +338,16 @@ export default function DashboardPage() {
       {subStatus?.status === 'suspended' && (
         <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm font-semibold text-red-900">
           Sua assinatura está suspensa por inadimplência. Acesse Planos para consultar o status e as cobranças.
+        </div>
+      )}
+
+      {metricsError && !loading && (
+        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 flex items-center gap-3">
+          <AlertTriangle className="h-5 w-5 text-red-500 shrink-0" />
+          <p className="text-sm font-semibold text-red-800">
+            Não foi possível carregar as métricas agora. Os indicadores indisponíveis aparecem como
+            “—”, sem números inventados.
+          </p>
         </div>
       )}
 

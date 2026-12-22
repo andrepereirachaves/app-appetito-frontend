@@ -83,7 +83,7 @@ export default function AccountInvoicesPage() {
 
   return (
     <div className="flex flex-col gap-space-8 pb-space-12 animate-in fade-in duration-500">
-      <PageHeader title="Fatura" description="Histórico de faturas da sua assinatura." />
+      <PageHeader title="Fatura" description="Histórico de faturas da sua assinatura, cobradas pela Stripe com pagamento por Pix." />
       {toast && <Toast type={toast.type} message={toast.message} />}
       <div className="flex gap-8">
         <AccountSidebar active="invoices" />
@@ -139,7 +139,7 @@ export default function AccountInvoicesPage() {
                               target="_blank"
                               rel="noreferrer"
                               className="inline-flex items-center gap-1 text-text-secondary hover:text-action-primary transition-colors"
-                              aria-label="Abrir fatura"
+                              aria-label="Abrir fatura na Stripe para pagar com Pix"
                             >
                               <ExternalLink className="h-4 w-4" />
                               Fatura

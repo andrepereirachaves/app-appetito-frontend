@@ -30,6 +30,7 @@ export default function BulkEditPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterCategory, setFilterCategory] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const fetchData = useCallback(async () => {
     try {
@@ -39,13 +40,25 @@ export default function BulkEditPage() {
         fetch('/api/proxy/catalog/products'),
       ]);
 
+      if (!catsRes.ok || !prodsRes.ok) throw new Error('Falha ao carregar cardápio');
       const cats = await catsRes.json();
       const prods = await prodsRes.json();
-
+      // Corpo de erro ({detail}) nunca vira lista: era isso que
+      // quebrava a tela com exceção de cliente (BDD 22/12/2026).
+      if (!Array.isArray(cats) || !Array.isArray(prods)) {
+        throw new Error('Resposta inesperada do servidor');
+      }
       setCategories(cats);
       setProducts(prods);
       setOriginalProducts(JSON.parse(JSON.stringify(prods)));
+      setLoadError(null);
     } catch (_err) {
+      setCategories([]);
+      setProducts([]);
+      setOriginalProducts([]);
+      setLoadError(
+        'Não foi possível carregar o cardápio. Nada abaixo é dado salvo e a edição está bloqueada até recarregar.',
+      );
       toast.error('Erro ao carregar cardápio.');
     } finally {
       setLoading(false);
@@ -77,7 +90,7 @@ export default function BulkEditPage() {
         (p, i) => JSON.stringify(p) !== JSON.stringify(originalProducts[i]),
       );
 
-      await Promise.all(
+      const results = await Promise.all(
         changedItems.map((item) =>
           fetch(`/api/proxy/catalog/products/${item.id}`, {
             method: 'PUT',
@@ -89,6 +102,9 @@ export default function BulkEditPage() {
           }),
         ),
       );
+      if (results.some((res) => !res.ok)) {
+        throw new Error('Algumas alterações não foram salvas');
+      }
 
       setOriginalProducts(JSON.parse(JSON.stringify(products)));
       toast.success('Alterações salvas com sucesso!');
@@ -100,7 +116,7 @@ export default function BulkEditPage() {
   };
 
   const filteredProducts = products.filter((p) => {
-    const matchesSearch = p.name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (p.name || '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = filterCategory === 'all' || p.category_id === filterCategory;
     const matchesStatus =
       filterStatus === 'all' ||
@@ -114,6 +130,14 @@ export default function BulkEditPage() {
 
   return (
     <div className="space-y-6">
+      {loadError && (
+        <div role="alert" className="rounded-radius-lg border border-status-error/40 bg-status-error/10 px-space-4 py-space-3 text-text-sm font-medium text-status-error">
+          {loadError}{' '}
+          <button type="button" onClick={() => fetchData()} className="font-bold underline underline-offset-2">
+            Tentar novamente
+          </button>
+        </div>
+      )}
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="space-y-1">
@@ -135,11 +159,11 @@ export default function BulkEditPage() {
 
         <div className="flex items-center gap-3">
           <button
-            disabled={!hasChanges || saving}
+            disabled={!hasChanges || saving || !!loadError}
             onClick={handleSave}
             className={cn(
               'flex items-center gap-2 px-6 py-2.5 rounded-radius-md font-bold text-sm transition-all shadow-button-primary',
-              hasChanges && !saving
+              hasChanges && !saving && !loadError
                 ? 'bg-action-primary text-text-on-brand hover:bg-action-primary-hover'
                 : 'bg-gray-100 text-gray-400 cursor-not-allowed',
             )}

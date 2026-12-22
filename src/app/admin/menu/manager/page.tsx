@@ -66,6 +66,7 @@ export default function MenuManagerPage() {
   const [showEnhancerModal, setShowEnhancerModal] = useState(false);
   const [showBulkModal, setShowBulkModal] = useState(false);
   const [showImageBank, setShowImageBank] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const fetchData = useCallback(async () => {
     try {
@@ -79,6 +80,10 @@ export default function MenuManagerPage() {
 
       const cats = await catsRes.json();
       const prods = await prodsRes.json();
+      if (!Array.isArray(cats) || !Array.isArray(prods)) {
+        throw new Error('Resposta inesperada do servidor');
+      }
+      setLoadError(null);
 
       setCategories(cats);
       setProducts(prods);
@@ -88,6 +93,9 @@ export default function MenuManagerPage() {
         setExpandedCategories(new Set(cats.map((c: LocalCategory) => c.id)));
       }
     } catch (_err) {
+      setLoadError(
+        'Não foi possível carregar o cardápio. A lista vazia abaixo não significa cardápio vazio.',
+      );
       toast.error('Erro ao carregar cardápio.');
     } finally {
       setLoading(false);
@@ -188,6 +196,15 @@ export default function MenuManagerPage() {
         </div>
         <h1 className="text-2xl font-bold text-text-primary">Gestor de cardápio</h1>
       </div>
+
+      {loadError && (
+        <div role="alert" className="rounded-radius-lg border border-status-error/40 bg-status-error/10 px-space-4 py-space-3 text-text-sm font-medium text-status-error">
+          {loadError}{' '}
+          <button type="button" onClick={() => fetchData()} className="font-bold underline underline-offset-2">
+            Tentar novamente
+          </button>
+        </div>
+      )}
 
       {/* Banner Recomendação */}
       <div className="bg-surface-card rounded-radius-xl border-2 border-dashed border-blue-200 p-6 flex items-center justify-between gap-6">

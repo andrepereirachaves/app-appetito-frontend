@@ -4,7 +4,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Store, Phone, MapPin, Save, Loader2, Clock, Upload, Image as ImageIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Toggle, Toast, SectionCard, PageHeader, useToast } from '../_shared';
+import { Toggle, Toast, SectionCard, PageHeader, useToast, LoadErrorBanner } from '../_shared';
+import { extractApiError } from '@/lib/api-error';
 
 // ─── Utils ────────────────────────────────────────────────────────────────────
 
@@ -92,6 +93,7 @@ export default function EstablishmentSettings() {
   const [hours, setHours] = useState<BusinessHours>(buildDefaultHours());
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [logoUrl, setLogoUrl] = useState('');
   const [uploading, setUploading] = useState(false);
   const logoInputRef = useRef<HTMLInputElement>(null);
@@ -126,9 +128,12 @@ export default function EstablishmentSettings() {
           if (config.hours) {
             setHours(config.hours);
           }
+        } else {
+          setLoadError('Não foi possível carregar os dados salvos. Os valores abaixo são padrões da tela, não a sua configuração — salvar está bloqueado até recarregar.');
         }
       } catch (error) {
         console.error('Error fetching restaurant settings:', error);
+        setLoadError('Não foi possível carregar os dados salvos. Os valores abaixo são padrões da tela, não a sua configuração — salvar está bloqueado até recarregar.');
         showToast('error', 'Erro ao carregar configurações.');
       } finally {
         setLoading(false);
@@ -139,6 +144,7 @@ export default function EstablishmentSettings() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loadError) { showToast('error', 'Recarregue a página: sem carregar os dados salvos, nada é gravado.'); return; }
     setSaving(true);
 
     try {
@@ -194,7 +200,7 @@ export default function EstablishmentSettings() {
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.detail || 'Erro no upload');
+        throw new Error(extractApiError(err, 'Erro no upload'));
       }
 
       const data = await res.json();
@@ -213,7 +219,7 @@ export default function EstablishmentSettings() {
 
       if (!patch.ok) {
         const err = await patch.json().catch(() => ({}));
-        throw new Error(err.detail || 'Erro ao salvar');
+        throw new Error(extractApiError(err, 'Erro ao salvar'));
       }
 
       showToast('success', 'Logomarca atualizada com sucesso!');
@@ -248,7 +254,7 @@ export default function EstablishmentSettings() {
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.detail || 'Erro no upload');
+        throw new Error(extractApiError(err, 'Erro no upload'));
       }
 
       const data = await res.json();
@@ -267,7 +273,7 @@ export default function EstablishmentSettings() {
 
       if (!patch.ok) {
         const err = await patch.json().catch(() => ({}));
-        throw new Error(err.detail || 'Erro ao salvar');
+        throw new Error(extractApiError(err, 'Erro ao salvar'));
       }
 
       showToast('success', 'Banner atualizado com sucesso!');
@@ -288,7 +294,7 @@ export default function EstablishmentSettings() {
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.detail || 'Erro ao salvar');
+      throw new Error(extractApiError(err, 'Erro ao salvar'));
     }
   };
 
@@ -366,6 +372,7 @@ export default function EstablishmentSettings() {
       </PageHeader>
 
       {toast && <Toast type={toast.type} message={toast.message} />}
+      {loadError && <LoadErrorBanner message={loadError} />}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-10">
         {/* Lateral Left: Brand & Status Summary */}

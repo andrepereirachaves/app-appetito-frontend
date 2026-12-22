@@ -7,6 +7,7 @@ import { X, Search, Plus, Minus, ShoppingBag } from 'lucide-react';
 
 import ProductOptionsModal from '@/components/ui/product-options-modal';
 import { ProductOptions } from '@/types/order';
+import { extractApiError } from '@/lib/api-error';
 
 interface LocalCategory {
   id: string;
@@ -184,7 +185,7 @@ export default function NewOrderModal({ onClose, onOrderCreated }: Props) {
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data?.detail || 'Falha ao criar pedido.');
+        throw new Error(extractApiError(data, 'Falha ao criar pedido.'));
       }
       onOrderCreated();
       onClose();

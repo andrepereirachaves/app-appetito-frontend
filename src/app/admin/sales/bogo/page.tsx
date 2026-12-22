@@ -353,7 +353,7 @@ export default function BogoPage() {
         )}
 
         <InfoCard icon={Gift}>
-          As promoções Compre + Ganhe + são自动amente aplicadas no carrinho do cliente quando as
+          As promoções Compre + Ganhe são aplicadas no carrinho do cliente quando as
           condições são atendidas. Ideal para aumentar o ticket médio.
         </InfoCard>
       </form>

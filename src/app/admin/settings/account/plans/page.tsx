@@ -158,7 +158,7 @@ export default function AccountPlansPage() {
   }
 
   async function handleCheckout(plan: Plan) {
-    if (!window.confirm(`Você será direcionado ao checkout seguro para assinar o plano ${plan.name}. Continuar?`)) return;
+    if (!window.confirm(`Você será direcionado ao checkout seguro da Stripe para assinar o plano ${plan.name}, com pagamento por Pix. Continuar?`)) return;
     setBusyAction(plan.code);
     try {
       const result = await postAction('checkout', { plan_code: plan.code });
@@ -206,7 +206,7 @@ export default function AccountPlansPage() {
 
   return (
     <div className="flex flex-col gap-space-8 pb-space-12 animate-in fade-in duration-500">
-      <PageHeader title="Planos e assinatura" description="Consulte os planos e gerencie a assinatura do seu restaurante.">
+      <PageHeader title="Planos e assinatura" description="Consulte os planos e gerencie a assinatura do seu restaurante. A cobrança da assinatura é feita pela Stripe, com pagamento por Pix.">
         <Button type="button" variant="secondary" onClick={() => void loadData()} disabled={loading} className="gap-2">
           <RefreshCw className="h-4 w-4" /> Atualizar
         </Button>

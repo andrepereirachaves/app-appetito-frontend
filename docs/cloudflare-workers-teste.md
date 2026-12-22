@@ -10,9 +10,14 @@ entram aqui.
 
 - `wrangler.jsonc` — Worker `appetito-painel-teste`, `main`
   `.open-next/worker.js`, assets `.open-next/assets` (binding `ASSETS`),
-  `nodejs_compat`. A unica var e `BACKEND_URL` com placeholder
-  (`https://backend.exemplo.invalid`): trocar pela URL publica HTTPS
-  do nucleo antes de qualquer deploy.
+  `nodejs_compat`. A unica var e `BACKEND_URL` =
+  `https://appetito-nucleo-teste.appetito-app.workers.dev` (nucleo de
+  teste). BDD 22/12/2026: o Worker publicado tinha essa variavel
+  apontando para host inexistente e o login falhava como "Credenciais
+  invalidas". Ao republicar, conferir a var no painel da Cloudflare
+  (var definida no painel sobrescreve o arquivo) e nunca usar
+  placeholder: o codigo trata `.invalid`/exemplo como nao configurado
+  e responde erro honesto de servidor indisponivel.
 - `open-next.config.ts` — cache incremental/tag/fila em `dummy`
   (no-op), sem R2 obrigatorio. ISR/SSG nao persiste entre requisicoes
   e revalidacao por tag nao tem efeito. Para producao, usar cache
@@ -41,12 +46,13 @@ commitar) com os nomes abaixo.
 Build-time (embutidas no bundle do navegador; definir no ambiente
 **antes** de `npm run build:cf`, nao adianta setar depois no Worker):
 
-- `NEXT_PUBLIC_API_URL`
+- `NEXT_PUBLIC_API_URL` (mesma URL do nucleo, se usada)
 - `NEXT_PUBLIC_CARDAPIO_FRONTEND_URL`
+  (teste: `https://appetito-cardapio-teste.appetito-app.workers.dev`)
 
 Runtime, nao secretas (vars do Worker / `wrangler.jsonc`):
 
-- `BACKEND_URL` (URL publica HTTPS do nucleo; placeholder hoje)
+- `BACKEND_URL` (URL publica HTTPS do nucleo; teste ja preenchida no `wrangler.jsonc`)
 - `ROBO_API_URL`
 - `POTENCIALIZADOR_API_URL`
 - `CARTAODIGITAL_API_URL`
@@ -61,7 +67,9 @@ Observacoes:
 
 - Sem `BACKEND_URL` real e HTTPS, login/proxy nao funcionam no
   Worker: o nucleo precisa estar publico e acessivel da Cloudflare
-  (nada de `127.0.0.1`).
+  (nada de `127.0.0.1`). Plano gratuito: painel e nucleo-subconjunto
+  em Workers free; assinatura so Stripe com Pix (backend cuida),
+  sem servico pago de hospedagem.
 - `ROBO_API_URL`, `POTENCIALIZADOR_API_URL` e `CARTAODIGITAL_API_URL`
   so sao usadas pelo proxy `/api/proxy/services/*`; sem servico
   publico equivalente, essas rotas falham no teste.

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getIronSession } from 'iron-session';
 import { sessionOptions, SessionData } from '@/lib/session';
+import { getBackendUrl } from '@/lib/backend-url';
 
 function cleanUrl(value: string | undefined): string | null {
   const raw = (value || '').trim();
@@ -9,7 +10,8 @@ function cleanUrl(value: string | undefined): string | null {
 
 // Todas as URLs vem de variavel de ambiente (nunca fixas no codigo).
 // O nucleo (app-appetito-backend) aceita BACKEND_URL ou NEXT_PUBLIC_API_URL.
-const BACKEND_URL = cleanUrl(process.env.BACKEND_URL) || cleanUrl(process.env.NEXT_PUBLIC_API_URL);
+// Validada (placeholder/.invalid vira null -> 503 honesto, BDD 22/12/2026).
+const BACKEND_URL = getBackendUrl();
 const POTENCIALIZADOR_URL = cleanUrl(process.env.POTENCIALIZADOR_API_URL);
 const ROBO_URL = cleanUrl(process.env.ROBO_API_URL);
 const CARTAODIGITAL_URL = cleanUrl(process.env.CARTAODIGITAL_API_URL);

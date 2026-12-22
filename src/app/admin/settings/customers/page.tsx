@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/form-field';
 import { Toast, PageHeader, useToast } from '../_shared';
+import { extractApiError } from '@/lib/api-error';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -66,7 +67,7 @@ function StaffModal({
 
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.detail ?? 'Erro ao salvar colaborador');
+        throw new Error(extractApiError(errData, 'Erro ao salvar colaborador'));
       }
 
       onSaved();

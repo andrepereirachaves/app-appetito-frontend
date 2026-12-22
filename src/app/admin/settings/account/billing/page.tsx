@@ -71,7 +71,7 @@ export default function AccountBillingPage() {
 
   return (
     <div className="flex flex-col gap-space-8 pb-space-12 animate-in fade-in duration-500">
-      <PageHeader title="Cobranças da assinatura" description="Consulte as faturas registradas pelo núcleo e abra a página hospedada para ver detalhes ou pagar.">
+      <PageHeader title="Cobranças da assinatura" description="Consulte as faturas da assinatura registradas pelo núcleo. O pagamento é feito na página hospedada da Stripe, por Pix.">
         <Button type="button" variant="secondary" onClick={() => void load()} disabled={loading} className="gap-2">
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Atualizar
         </Button>
@@ -97,7 +97,7 @@ export default function AccountBillingPage() {
                 </div>
                 {invoice.hosted_invoice_url && (
                   <a href={invoice.hosted_invoice_url} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-radius-md bg-action-primary px-4 text-sm font-bold text-text-on-brand">
-                    Abrir fatura hospedada <ExternalLink className="h-4 w-4" />
+                    Pagar fatura na Stripe (Pix) <ExternalLink className="h-4 w-4" />
                   </a>
                 )}
               </article>

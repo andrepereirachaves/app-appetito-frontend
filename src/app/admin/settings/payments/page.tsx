@@ -5,6 +5,7 @@ import { CreditCard, Banknote, QrCode, Ticket, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SectionCard, Toast, PageHeader, useToast, Toggle } from '../_shared';
 import { cn } from '@/lib/utils';
+import { extractApiError } from '@/lib/api-error';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -78,7 +79,7 @@ export default function PaymentsSettingsPage() {
 
       if (!patch.ok) {
         const err = await patch.json().catch(() => ({}));
-        throw new Error(err.detail ?? 'Erro ao salvar');
+        throw new Error(extractApiError(err, 'Erro ao salvar'));
       }
       showToast('success', 'Formas de pagamento salvas com sucesso!');
     } catch (err: unknown) {

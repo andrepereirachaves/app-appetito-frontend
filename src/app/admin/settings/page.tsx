@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { PageHeader, SectionCard, ToggleRow, InfoCard, useToast, Toast } from './_shared';
+import { PageHeader, SectionCard, ToggleRow, InfoCard, useToast, Toast, LoadErrorBanner } from './_shared';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Store, Truck, Clock, Save, Loader2, Info } from 'lucide-react';
@@ -23,6 +23,7 @@ export default function SettingsPage() {
   const { toast, show } = useToast();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'general' | 'logistics' | 'hours'>('general');
 
   const [settings, setSettings] = useState<RestaurantSettings>({
@@ -44,6 +45,7 @@ export default function SettingsPage() {
       try {
         // Adjust to the real endpoint once we have it mapped
         const res = await fetch('/api/proxy/admin/settings');
+        if (!res.ok) setLoadError('Não foi possível carregar os dados salvos. Os valores abaixo são padrões da tela, não a sua configuração — salvar está bloqueado até recarregar.');
         if (res.ok) {
           const data = await res.json();
           if (data.restaurant) {
@@ -56,6 +58,7 @@ export default function SettingsPage() {
           }
         }
       } catch {
+        setLoadError('Não foi possível carregar os dados salvos. Os valores abaixo são padrões da tela, não a sua configuração — salvar está bloqueado até recarregar.');
       } finally {
         setLoading(false);
       }
@@ -78,6 +81,7 @@ export default function SettingsPage() {
   };
 
   const handleSave = async () => {
+    if (loadError) { show('error', 'Recarregue a página: sem carregar os dados salvos, nada é gravado.'); return; }
     setSaving(true);
     try {
       const res = await fetch('/api/proxy/admin/settings', {
@@ -106,6 +110,7 @@ export default function SettingsPage() {
   return (
     <div className="max-w-4xl pb-12">
       {toast && <Toast type={toast.type} message={toast.message} />}
+      {loadError && <LoadErrorBanner message={loadError} />}
 
       <PageHeader
         title="Configurações do Restaurante"
