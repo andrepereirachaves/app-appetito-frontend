@@ -97,7 +97,7 @@ export default function CatalogEnhancerModal({
             <div>
               <h2 className="text-xl font-bold text-text-primary">Potencializador com IA</h2>
               <p className="text-sm text-text-secondary mt-1">
-                Aumente suas vendas com descrições mais atrativas
+                Revise nomes e descrições com sugestões geradas a partir do seu cardápio
               </p>
             </div>
           </div>

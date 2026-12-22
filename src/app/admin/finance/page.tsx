@@ -55,9 +55,14 @@ export default function FinancePage() {
       setError(null);
       const res = await fetch(`/api/proxy/finance/summary?period=${p}`);
       if (!res.ok) throw new Error('Falha ao buscar dados financeiros');
-      setSummary(await res.json());
+      const data = await res.json();
+      if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Resposta inesperada');
+      setSummary(data);
     } catch {
-      setError('Erro ao carregar dados. Verifique se o backend está rodando.');
+      setSummary(null);
+      setError(
+        'Não foi possível carregar os dados financeiros do servidor. Os indicadores aparecem como “—”, sem números inventados.',
+      );
     } finally {
       setLoading(false);
     }
@@ -121,7 +126,7 @@ export default function FinancePage() {
         {[
           {
             label: 'Faturamento',
-            value: loading ? '—' : formatCurrency(summary?.total_revenue ?? 0),
+            value: loading || !summary ? '—' : formatCurrency(summary.total_revenue ?? 0),
             sub: PERIOD_LABELS[period],
             icon: TrendingUp,
             color: 'text-status-success',
@@ -129,7 +134,7 @@ export default function FinancePage() {
           },
           {
             label: 'Pedidos',
-            value: loading ? '—' : String(summary?.total_orders ?? 0),
+            value: loading || !summary ? '—' : String(summary.total_orders ?? 0),
             sub: 'finalizados e em andamento',
             icon: ShoppingBag,
             color: 'text-action-primary',
@@ -137,7 +142,7 @@ export default function FinancePage() {
           },
           {
             label: 'Ticket Médio',
-            value: loading ? '—' : formatCurrency(summary?.avg_ticket ?? 0),
+            value: loading || !summary ? '—' : formatCurrency(summary.avg_ticket ?? 0),
             sub: 'por pedido',
             icon: Receipt,
             color: 'text-status-warning',

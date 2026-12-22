@@ -5,7 +5,7 @@ import { Save, Share2, Instagram, Globe, ExternalLink } from 'lucide-react';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/form-field';
-import { SectionCard, Toast, PageHeader, InfoCard, useToast } from '../_shared';
+import { SectionCard, Toast, PageHeader, InfoCard, useToast, LoadErrorBanner } from '../_shared';
 import { extractApiError } from '@/lib/api-error';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -87,6 +87,7 @@ export default function SocialPage() {
   const [links, setLinks] = useState<SocialLinks>(DEFAULT);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const { toast, show: showToast } = useToast();
 
   useEffect(() => {
@@ -98,7 +99,9 @@ export default function SocialPage() {
         const stored = data?.config_json?.social_links;
         if (stored) setLinks((prev) => ({ ...prev, ...stored }));
       } catch {
-        showToast('error', 'Erro ao carregar links sociais.');
+        setLoadError(
+          'Não foi possível carregar links sociais do servidor. Os valores abaixo são padrões da tela, não os dados salvos; salvar está bloqueado até a página recarregar com sucesso.',
+        );
       } finally {
         setLoading(false);
       }
@@ -112,6 +115,7 @@ export default function SocialPage() {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    if (loadError) return;
     setSaving(true);
     try {
       const res = await fetch('/api/proxy/settings/restaurant');
@@ -156,7 +160,7 @@ export default function SocialPage() {
           form="social-form"
           type="submit"
           variant="primary"
-          isLoading={saving}
+          isLoading={saving} disabled={!!loadError}
           leftIcon={<Save className="h-4 w-4" />}
         >
           {saving ? 'Salvando…' : 'Salvar alterações'}
@@ -164,6 +168,10 @@ export default function SocialPage() {
       </PageHeader>
 
       {toast && <Toast type={toast.type} message={toast.message} />}
+
+      {loadError && (
+        <LoadErrorBanner message={loadError} onRetry={() => window.location.reload()} />
+      )}
 
       <form id="social-form" onSubmit={handleSave} className="flex flex-col gap-space-6">
         <SectionCard title="Redes Sociais" icon={Share2}>

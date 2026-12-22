@@ -24,6 +24,7 @@ import {
   useToast,
   Toggle,
   InfoCard,
+  LoadErrorBanner,
 } from '@/app/admin/settings/_shared';
 import { cn } from '@/lib/utils';
 
@@ -242,6 +243,7 @@ export default function IntegrationsPage() {
   const [integrations, setIntegrations] = useState<IntegrationConfig[]>(DEFAULT_INTEGRATIONS);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const { toast, show: showToast } = useToast();
 
   useEffect(() => {
@@ -262,7 +264,9 @@ export default function IntegrationsPage() {
           );
         }
       } catch {
-        showToast('error', 'Erro ao carregar integrações.');
+        setLoadError(
+          'Não foi possível carregar integrações do servidor. Os valores abaixo são padrões da tela, não os dados salvos; salvar está bloqueado até a página recarregar com sucesso.',
+        );
       } finally {
         setLoading(false);
       }
@@ -288,6 +292,7 @@ export default function IntegrationsPage() {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    if (loadError) return;
     setSaving(true);
     try {
       const res = await fetch('/api/proxy/settings/restaurant');
@@ -341,7 +346,7 @@ export default function IntegrationsPage() {
           form="integrations-form"
           type="submit"
           className="bg-action-primary hover:bg-action-primary-hover text-text-on-brand px-space-8 font-bold h-12 shadow-button-primary transition-all active:scale-[0.98]"
-          disabled={saving}
+          disabled={saving || !!loadError}
         >
           {saving ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -354,6 +359,10 @@ export default function IntegrationsPage() {
       </PageHeader>
 
       {toast && <Toast type={toast.type} message={toast.message} />}
+
+      {loadError && (
+        <LoadErrorBanner message={loadError} onRetry={() => window.location.reload()} />
+      )}
 
       <Link href="/admin/settings/integrations/ifood" className="flex items-center justify-between gap-4 rounded-radius-xl border border-red-200 bg-red-50 p-5 transition-colors hover:bg-red-100">
         <span>

@@ -5,7 +5,7 @@ import { Bike, Plus, Trash2, MapPin, Clock } from 'lucide-react';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { SectionCard, Toast, PageHeader, InfoCard, useToast } from '../_shared';
+import { SectionCard, Toast, PageHeader, InfoCard, useToast, LoadErrorBanner } from '../_shared';
 import { extractApiError } from '@/lib/api-error';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -81,6 +81,7 @@ export default function DeliverySettingsPage() {
   const [freeAboveText, setFreeAboveText] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const { toast, show: showToast } = useToast();
 
   useEffect(() => {
@@ -101,7 +102,9 @@ export default function DeliverySettingsPage() {
         setMinOrderText((minCents / 100).toFixed(2));
         setFreeAboveText(freeCents !== null ? (freeCents / 100).toFixed(2) : '');
       } catch {
-        showToast('error', 'Erro ao carregar zonas de entrega.');
+        setLoadError(
+          'Não foi possível carregar zonas de entrega do servidor. Os valores abaixo são padrões da tela, não os dados salvos; salvar está bloqueado até a página recarregar com sucesso.',
+        );
       } finally {
         setLoading(false);
       }
@@ -122,6 +125,7 @@ export default function DeliverySettingsPage() {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    if (loadError) return;
 
     const invalid = zones.find((z) => !z.name.trim());
     if (invalid) {
@@ -180,12 +184,16 @@ export default function DeliverySettingsPage() {
         title="Entregadores"
         description="Configure as zonas de entrega, taxas e tempo estimado."
       >
-        <Button form="delivery-form" type="submit" variant="primary" isLoading={saving}>
+        <Button form="delivery-form" type="submit" variant="primary" isLoading={saving} disabled={!!loadError}>
           {saving ? 'Salvando…' : 'Salvar alterações'}
         </Button>
       </PageHeader>
 
       {toast && <Toast type={toast.type} message={toast.message} />}
+
+      {loadError && (
+        <LoadErrorBanner message={loadError} onRetry={() => window.location.reload()} />
+      )}
 
       <form id="delivery-form" onSubmit={handleSave} className="flex flex-col gap-space-6">
         <SectionCard title="Configurações Gerais de Entrega" icon={Bike}>
