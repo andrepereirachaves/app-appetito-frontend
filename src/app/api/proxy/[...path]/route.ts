@@ -48,16 +48,29 @@ async function proxy(request: NextRequest, { params }: { params: Promise<{ path:
     if (CARTAODIGITAL_URL) {
       targetUrl = new URL(`/${microPath}`, CARTAODIGITAL_URL);
     }
-  } else if (pathSegments[0] === 'appearance' && BACKEND_URL) {
-    // Aparência (layouts/temas): o núcleo expõe /appearance SEM o prefixo
-    // /api/v1 (achado da OC-16: o núcleo não tem esse prefixo). Correção
-    // restrita a este caminho para a tela de Aparência funcionar de
-    // verdade; as demais rotas seguem com /api/v1 até a correção geral
-    // do proxy ser feita e testada rota a rota.
-    targetUrl = new URL(`/${pathParams}`, BACKEND_URL);
   } else if (BACKEND_URL) {
-    // Default: forward to main FastAPI backend (port 8000)
-    targetUrl = new URL(`/api/v1/${pathParams}`, BACKEND_URL);
+    // Núcleo (app-appetito-backend) NÃO tem prefixo /api/v1 (achado da
+    // OC-16): as rotas são /auth/*, /subscriptions/*, /internal/ifood/*,
+    // /appearance, /orders/create, /catalog/{slug} etc. Encaminha o
+    // caminho como veio, com os poucos renomes legados do painel:
+    //   coupons/public/validate -> coupons/validate
+    //   orders/(public/)checkout -> orders/create
+    //   orders/{id}/tracking    -> orders/{id}
+    // Telas cujos endpoints ainda não existem no núcleo (pedidos lista,
+    // catálogo CRUD, mesas, caixa...) seguem recebendo o 404 honesto do
+    // núcleo, sem prefixo inventado.
+    let corePath = pathParams;
+    if (corePath === 'coupons/public/validate') corePath = 'coupons/validate';
+    else if (corePath === 'orders/public/checkout' || corePath === 'orders/checkout') {
+      corePath = 'orders/create';
+    } else if (
+      pathSegments[0] === 'orders' &&
+      pathSegments.length === 3 &&
+      pathSegments[2] === 'tracking'
+    ) {
+      corePath = `orders/${pathSegments[1]}`;
+    }
+    targetUrl = new URL(`/${corePath}`, BACKEND_URL);
   }
 
   if (!targetUrl) {
@@ -75,24 +88,20 @@ async function proxy(request: NextRequest, { params }: { params: Promise<{ path:
   if (session.userId) {
     headers.set('X-User-Id', session.userId);
   }
-  // The iFood management endpoints validate the logged-in user's bearer
-  // token. Keep it on the server-to-server hop; it never reaches the browser.
-  if (pathSegments[0] === 'internal' && pathSegments[1] === 'ifood' && session.accessToken) {
+  // JWT da sessão só para rotas autenticadas do núcleo. Nunca encaminhar
+  // Authorization vindo do navegador nem o cookie da sessão: só o token
+  // da sessão criptografada conta, e só nestes caminhos. Rotas públicas
+  // (catálogo, cupom, checkout, tracking) vão sem token.
+  headers.delete('authorization');
+  headers.delete('cookie');
+  const needsSessionJwt =
+    (pathSegments[0] === 'internal' && pathSegments[1] === 'ifood') ||
+    pathSegments[0] === 'subscriptions' ||
+    pathSegments[0] === 'appearance' ||
+    (pathSegments[0] === 'auth' &&
+      (pathSegments[1] === 'me' || pathSegments[1] === 'consents'));
+  if (needsSessionJwt && session.accessToken) {
     headers.set('Authorization', `Bearer ${session.accessToken}`);
-  }
-  // Subscription mutations and status are admin-only in the nucleus. The
-  // encrypted session token stays on this server-to-server request.
-  if (pathSegments[0] === 'subscriptions' && session.accessToken) {
-    headers.set('Authorization', `Bearer ${session.accessToken}`);
-  }
-  // Appearance is owner/manager-only in the nucleus and validates the
-  // logged-in user's bearer token. Never forward a browser-supplied
-  // Authorization header here: only the encrypted session token counts.
-  if (pathSegments[0] === 'appearance') {
-    headers.delete('authorization');
-    if (session.accessToken) {
-      headers.set('Authorization', `Bearer ${session.accessToken}`);
-    }
   }
   // Authorize the X-User-Id fallback so the backend can accept it.
   if (PROXY_SECRET) {

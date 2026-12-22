@@ -18,7 +18,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   let backendRes: Response;
   try {
     backendRes = await fetch(
-      `${backendUrl}/api/v1/ai/chat/${encodeURIComponent(restaurantId)}`,
+      `${backendUrl}/ai/chat/${encodeURIComponent(restaurantId)}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
