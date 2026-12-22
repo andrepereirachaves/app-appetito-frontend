@@ -14,3 +14,9 @@ yarn-error.log
 test-results/
 playwright-report/
 playwright/.cache/
+
+# Cloudflare Workers / OpenNext (build de teste)
+.open-next/
+.wrangler/
+.dev.vars
+.dev.vars.*
