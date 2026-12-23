@@ -3,7 +3,7 @@
 import { getIronSession } from 'iron-session';
 import { cookies } from 'next/headers';
 import { sessionOptions, SessionData } from '@/lib/session';
-import { getBackendUrl } from '@/lib/backend-url';
+import { backendFetch, getBackendUrl } from '@/lib/backend-url';
 import { PRIVACY_VERSION, TERMS_VERSION } from '@/lib/legal';
 import { documentError, isValidEmail, passwordError, phoneError } from '@/lib/validation';
 
@@ -68,7 +68,7 @@ export async function registerAction(data: RegisterData) {
   }
 
   try {
-    const response = await fetch(`${backendUrl}/auth/register`, {
+    const response = await backendFetch(`${backendUrl}/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password }),

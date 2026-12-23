@@ -3,7 +3,7 @@
 import { getIronSession } from 'iron-session';
 import { cookies } from 'next/headers';
 import { sessionOptions, SessionData } from '@/lib/session';
-import { getBackendUrl } from '@/lib/backend-url';
+import { backendFetch, getBackendUrl } from '@/lib/backend-url';
 import { passwordError } from '@/lib/validation';
 import { redirect } from 'next/navigation';
 
@@ -33,7 +33,7 @@ export async function loginAction(formData: FormData) {
   };
 
   try {
-    const response = await fetch(`${backendUrl}/auth/login`, {
+    const response = await backendFetch(`${backendUrl}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password }),
@@ -81,7 +81,7 @@ export async function loginAction(formData: FormData) {
   // Se falhar, o login segue e o proximo tenta de novo.
   if (!session.restaurantId && session.pendingRestaurant) {
     try {
-      const onboarding = await fetch(`${backendUrl}/auth/onboarding`, {
+      const onboarding = await backendFetch(`${backendUrl}/auth/onboarding`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -120,7 +120,7 @@ export async function loginAction(formData: FormData) {
       ];
       let recorded = true;
       for (const doc of documents) {
-        const res = await fetch(`${backendUrl}/auth/consents`, {
+        const res = await backendFetch(`${backendUrl}/auth/consents`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -154,7 +154,7 @@ export async function logoutAction() {
   const backendUrl = getBackendUrl();
   if (session.accessToken && backendUrl) {
     try {
-      await fetch(`${backendUrl}/auth/logout`, {
+      await backendFetch(`${backendUrl}/auth/logout`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${session.accessToken}` },
         cache: 'no-store',
@@ -176,7 +176,7 @@ export async function forgotPasswordAction(formData: FormData) {
   if (!backendUrl) return { error: 'Erro ao conectar com o servidor' };
 
   try {
-    const response = await fetch(`${backendUrl}/auth/forgot-password`, {
+    const response = await backendFetch(`${backendUrl}/auth/forgot-password`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email }),
@@ -208,7 +208,7 @@ export async function resetPasswordAction(recoveryToken: string | null, formData
   if (!backendUrl) return { error: 'Erro ao conectar com o servidor' };
 
   try {
-    const response = await fetch(`${backendUrl}/auth/reset-password`, {
+    const response = await backendFetch(`${backendUrl}/auth/reset-password`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

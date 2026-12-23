@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getBackendUrl } from '@/lib/backend-url';
+import { backendFetch, getBackendUrl } from '@/lib/backend-url';
 
 /**
  * Rota pública para o cardápio digital do cliente.
@@ -14,7 +14,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ slu
   }
 
   try {
-    const res = await fetch(
+    const res = await backendFetch(
       `${backendUrl}/catalog/${encodeURIComponent(slug)}`,
       { next: { revalidate: 30 } }, // cache 30s no edge
     );

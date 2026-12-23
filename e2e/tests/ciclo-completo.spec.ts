@@ -134,6 +134,27 @@ test.describe('OC-17 ciclo completo — painel', () => {
     expect(transitions).toEqual(['preparing', 'ready', 'finished']);
   });
 
+
+  test('fila via proxy real encaminha o JWT da sessao ao nucleo', async ({ page }) => {
+    test.skip(!comMockCore, 'exige mock-core + BACKEND_URL (ver cabecalho do arquivo)');
+    // Sessao com o token que o mock-core exige em GET /orders e no PATCH
+    // de status: sem o proxy encaminhar o JWT, o nucleo responde 401 e
+    // a fila nao aparece (regressao da fila, 23/12/2026).
+    const value = await sealData(
+      { userId: 'ciclo-admin', role: 'admin', restaurantId: 'rest-1', accessToken: 'mock-access-token' },
+      { password: sessionPassword },
+    );
+    await page.context().addCookies([{
+      name: 'appetito_session', value, domain: 'localhost', path: '/',
+      httpOnly: true, secure: false, sameSite: 'Lax',
+    }]);
+    await page.request.get('http://127.0.0.1:8003/__reset');
+    await page.goto('/admin/orders');
+    await expect(page.getByText('X-Burger')).toBeVisible();
+    await page.getByRole('button', { name: 'Aceitar pedido →', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Marcar Pronto', exact: true })).toBeVisible();
+  });
+
   test('iFood fora do ar não trava pedido próprio na fila', async ({ page }) => {
     await setAdminSession(page);
     let status = 'new';

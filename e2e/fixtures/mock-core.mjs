@@ -39,6 +39,7 @@ const server = createServer(async (req, res) => {
   const data = req.method === 'GET' ? {} : await body(req);
 
   if (path === '/__state') return json(res, 200, state);
+  if (path === '/__reset') { state.confirmed = false; state.onboarded = false; state.orderStatus = 'new'; state.pixStatus = 'pending'; state.calls = []; return json(res, 200, { ok: true }); }
   if (path === '/__confirm-email') { state.confirmed = true; return json(res, 200, { ok: true }); }
   if (path === '/auth/register') return json(res, 201, { confirmation_pending: true });
   if (path === '/auth/login') {
@@ -70,8 +71,12 @@ const server = createServer(async (req, res) => {
   if (path === '/__pay-pix') { state.pixStatus = 'paid'; return json(res, 200, { ok: true }); }
 
   // Rotas do painel via proxy (sem prefixo, como no núcleo real).
-  if (path === '/orders') return json(res, 200, [{ id: 'order-1', order_source: 'website', status: state.orderStatus, type: 'pickup', created_at: new Date().toISOString(), total: 19.9, payment_method: 'pix', order_items: [{ quantity: 1, product_name: 'X-Burger' }] }]);
-  if (path === '/orders/order-1/status') { state.orderStatus = data.status; return json(res, 200, { id: 'order-1', status: state.orderStatus }); }
+  if (path === '/orders') {
+    if (req.headers.authorization !== 'Bearer mock-access-token') return json(res, 401, { detail: 'jwt required' });
+    return json(res, 200, [{ id: 'order-1', order_source: 'website', status: state.orderStatus, type: 'pickup', created_at: new Date().toISOString(), total: 19.9, payment_method: 'pix', order_items: [{ quantity: 1, product_name: 'X-Burger' }] }]); }
+  if (path === '/orders/order-1/status') {
+    if (req.headers.authorization !== 'Bearer mock-access-token') return json(res, 401, { detail: 'jwt required' });
+    state.orderStatus = data.status; return json(res, 200, { id: 'order-1', status: state.orderStatus }); }
   if (path === '/delivery/couriers') return json(res, 200, []);
   if (path === '/internal/ifood/status') return json(res, 200, { connection: 'sem erros recentes', polling_enabled: true, order_mode: 'centralized', last_event: null, last_error: null, unlinked_configuration_errors: 0 });
   if (path === '/catalog/categories') return json(res, 200, catalog.categories);
