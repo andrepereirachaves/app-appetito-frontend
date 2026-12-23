@@ -88,7 +88,9 @@ export default function BenefitsPage() {
         description="Preços e condições vigentes ficam na tela de Planos, consultados direto no servidor."
       >
         <p className="text-sm text-text-secondary">
-          A assinatura é cobrada via Stripe, com pagamento por Pix. Consulte os planos
+          A assinatura é cobrada pelo Mercado Pago: cartão recorrente automático ou Pix mensal
+          avulso, sem débito automático no Pix (você gera e paga a cobrança todo mês, com
+          tolerância de 7 dias após o vencimento). Consulte os planos
           disponíveis e o status da sua assinatura em{' '}
           <Link href="/admin/settings/account/plans" className="font-bold text-action-primary underline underline-offset-2">
             Configurações → Conta → Planos

@@ -76,8 +76,8 @@ const server = createServer(async (req, res) => {
   if (path === '/internal/ifood/status') return json(res, 200, { connection: 'sem erros recentes', polling_enabled: true, order_mode: 'centralized', last_event: null, last_error: null, unlinked_configuration_errors: 0 });
   if (path === '/catalog/categories') return json(res, 200, catalog.categories);
   if (path === '/catalog/products') return json(res, 200, catalog.products);
-  if (path === '/subscriptions/plans') return json(res, 200, { plans: [{ code: 'basic', name: 'Básico', amount_cents: 5900, currency: 'brl' }] });
-  if (path === '/subscriptions/status') return json(res, 200, { status: state.subscriptionStatus, plan_code: 'basic', past_due_since: null, current_period_end: '2027-01-01T00:00:00Z', trial_end: null, cancel_at_period_end: false, cancellation_effective_at: null, invoices: [] });
+  if (path === '/subscriptions/plans') return json(res, 200, { provider: 'mercado_pago', recurring_payment_methods: ['card', 'account_money'], pix: { available: true, recurring_automatic: false, mode: 'monthly_one_time' }, plans: [{ code: 'basic', name: 'Básico', amount_cents: 5900, currency: 'brl' }] });
+  if (path === '/subscriptions/status') return json(res, 200, { provider: 'mercado_pago', status: state.subscriptionStatus, plan_code: 'basic', past_due_since: null, current_period_end: '2027-01-01T00:00:00Z', trial_end: null, cancel_at_period_end: false, cancellation_effective_at: null, invoices: [] });
   if (path === '/finance/summary') return json(res, 200, {});
   if (path === '/customers') return json(res, 200, []);
 

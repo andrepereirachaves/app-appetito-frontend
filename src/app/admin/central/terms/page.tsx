@@ -33,8 +33,12 @@ export default function TermsPage() {
             2. Assinatura e Pagamento
           </h4>
           <p className="text-sm leading-relaxed">
-            O Appétito oferece planos de assinatura mensais. O não pagamento pode resultar na
-            suspensão do acesso. Os preços podem ser alterados mediante aviso prévio de 30 dias.
+            O Appétito oferece planos de assinatura mensais cobrados pelo Mercado Pago, por
+            cartão recorrente automático ou por Pix mensal avulso. O Pix da assinatura não tem
+            débito automático: o cliente gera e paga a cobrança a cada mês. Após o vencimento
+            há tolerância de 7 dias; o não pagamento após esse prazo pode resultar na suspensão
+            do acesso até a regularização. Os preços podem ser alterados mediante aviso prévio
+            de 30 dias.
           </p>
           <h4 className="text-sm font-bold text-text-primary mt-6 mb-2">3. Suporte</h4>
           <p className="text-sm leading-relaxed">

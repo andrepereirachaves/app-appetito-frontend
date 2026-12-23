@@ -7,7 +7,10 @@ import { Toast, PageHeader, useToast } from '@/app/admin/settings/_shared';
 import { AccountSidebar } from '../shared';
 
 interface Invoice {
-  stripe_invoice_id: string;
+  invoice_id?: string | null;
+  provider?: string | null;
+  provider_invoice_id?: string | null;
+  stripe_invoice_id?: string | null;
   amount_due: number;
   amount_paid: number;
   currency: string;
@@ -20,6 +23,7 @@ interface Invoice {
 }
 
 interface BillingStatus {
+  provider?: string | null;
   status: string;
   invoices: Invoice[];
 }
@@ -71,7 +75,7 @@ export default function AccountBillingPage() {
 
   return (
     <div className="flex flex-col gap-space-8 pb-space-12 animate-in fade-in duration-500">
-      <PageHeader title="Cobranças da assinatura" description="Consulte as faturas da assinatura registradas pelo núcleo. O pagamento é feito na página hospedada da Stripe, por Pix.">
+      <PageHeader title="Cobranças da assinatura" description="Consulte as cobranças da assinatura registradas pelo núcleo. A assinatura é cobrada pelo Mercado Pago: cartão recorrente automático ou Pix mensal avulso, sem débito automático no Pix. Para pagar ou renovar, use Planos.">
         <Button type="button" variant="secondary" onClick={() => void load()} disabled={loading} className="gap-2">
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Atualizar
         </Button>
@@ -88,7 +92,7 @@ export default function AccountBillingPage() {
             <div className="rounded-xl border border-border-default bg-surface-card p-8 text-center text-sm text-text-secondary">O núcleo ainda não registrou faturas para esta assinatura.</div>
           ) : (
             data.invoices.map((invoice) => (
-              <article key={invoice.stripe_invoice_id} className="flex flex-col gap-4 rounded-xl border border-border-default bg-surface-card p-5 sm:flex-row sm:items-center sm:justify-between">
+              <article key={invoice.invoice_id ?? invoice.provider_invoice_id ?? invoice.stripe_invoice_id ?? `${invoice.status}-${invoice.amount_due}`} className="flex flex-col gap-4 rounded-xl border border-border-default bg-surface-card p-5 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h2 className="font-bold text-text-primary">{invoiceStatus[invoice.status] ?? 'Status da fatura indisponível'}</h2>
                   <p className="mt-1 text-sm text-text-secondary">Valor: {formatMoney(invoice.amount_due, invoice.currency)}</p>
@@ -97,7 +101,7 @@ export default function AccountBillingPage() {
                 </div>
                 {invoice.hosted_invoice_url && (
                   <a href={invoice.hosted_invoice_url} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-radius-md bg-action-primary px-4 text-sm font-bold text-text-on-brand">
-                    Pagar fatura na Stripe (Pix) <ExternalLink className="h-4 w-4" />
+                    Abrir cobrança no Mercado Pago <ExternalLink className="h-4 w-4" />
                   </a>
                 )}
               </article>

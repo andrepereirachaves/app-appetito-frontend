@@ -46,8 +46,8 @@ export const TERMS_DOCUMENT: LegalDocument = {
     {
       heading: '3. Planos, pagamento e cancelamento',
       paragraphs: [
-        'O uso do Appetito pode depender de um plano de assinatura, com preço e recursos descritos na tela de planos no momento da contratação. O pagamento da assinatura é processado por um provedor de pagamentos externo; o Appetito não armazena os dados completos do cartão.',
-        'A falta de pagamento pode suspender o acesso aos recursos do plano até a regularização. O restaurante pode cancelar a assinatura a qualquer momento pelo painel ou pelo canal de contato; o cancelamento vale para os ciclos seguintes e não gera reembolso automático de período já pago, salvo o que a lei determinar.',
+        'O uso do Appetito pode depender de um plano de assinatura, com preço e recursos descritos na tela de planos no momento da contratação. O pagamento da assinatura é processado pelo Mercado Pago, por cartão recorrente automático ou por Pix mensal avulso, sem débito automático no Pix; o Appetito não armazena os dados completos do cartão.',
+        'Após o vencimento há tolerância de 7 dias; a falta de pagamento após esse prazo pode suspender o acesso aos recursos do plano até a regularização. O restaurante pode cancelar a assinatura a qualquer momento pelo painel ou pelo canal de contato; o cancelamento vale para os ciclos seguintes e não gera reembolso automático de período já pago, salvo o que a lei determinar.',
         'Preços e recursos dos planos podem mudar. Mudanças que afetem uma assinatura ativa serão avisadas com antecedência razoável antes de valerem para aquela assinatura.',
       ],
     },
