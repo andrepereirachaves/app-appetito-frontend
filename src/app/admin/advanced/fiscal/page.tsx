@@ -23,6 +23,19 @@ interface Invoice {
   nfce_number: string;
 }
 
+interface FiscalOrder {
+  id: string;
+  order_number?: string | number | null;
+  customer?: { name?: string | null } | null;
+  total?: number | null;
+  created_at: string;
+  fiscal_note?: {
+    status?: string | null;
+    issued_at?: string | null;
+    number?: string | number | null;
+  } | null;
+}
+
 export default function AdvancedFiscalPage() {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
@@ -36,18 +49,18 @@ export default function AdvancedFiscalPage() {
         const res = await fetch('/api/proxy/orders?all=true');
         if (!res.ok) throw new Error('Falha ao carregar');
         {
-          const data = await res.json();
+          const data: FiscalOrder[] = await res.json();
           setInvoices(
             (data || [])
-              .filter((o: any) => o.fiscal_note)
-              .map((o: any) => ({
+              .filter((o) => o.fiscal_note)
+              .map((o) => ({
                 id: o.id,
-                order_id: o.order_number || o.id.slice(0, 8),
+                order_id: o.order_number ? String(o.order_number) : o.id.slice(0, 8),
                 customer_name: o.customer?.name || 'Consumidor',
                 value: o.total || 0,
                 status: o.fiscal_note?.status || 'pending',
                 issued_at: o.fiscal_note?.issued_at || o.created_at,
-                nfce_number: o.fiscal_note?.number || '—',
+                nfce_number: o.fiscal_note?.number ? String(o.fiscal_note.number) : '—',
               })),
           );
         }

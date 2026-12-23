@@ -41,6 +41,9 @@ test('cadastro exige aceite dos termos para concluir', async ({ page }) => {
   await page.getByRole('button', { name: 'Continuar' }).click();
 
   await page.getByLabel('Nome da Loja').fill('Loja Exemplo');
+  // Documento e WhatsApp válidos: sem eles a validação para antes do aceite.
+  await page.getByLabel('CNPJ').fill('11.222.333/0001-81');
+  await page.getByLabel('WhatsApp').fill('(98) 99999-9999');
   const aceite = page.getByLabel(/Li e aceito os/);
   await expect(aceite).not.toBeChecked();
   // Links abrem em nova aba, sem perder o formulario.
