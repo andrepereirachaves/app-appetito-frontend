@@ -10,7 +10,10 @@ import { cn } from '@/lib/utils';
 // invoices[] do núcleo (subscription_invoices). Sem mock e sem valor
 // inventado: vazio e erro são mostrados como são.
 interface Invoice {
-  stripe_invoice_id: string;
+  invoice_id?: string | null;
+  provider?: string | null;
+  provider_invoice_id?: string | null;
+  stripe_invoice_id?: string | null;
   amount_due: number;
   amount_paid: number;
   currency: string;
@@ -49,11 +52,15 @@ function formatDate(value: string | null): string {
   return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString('pt-BR');
 }
 
+function invoiceKey(inv: Invoice): string {
+  return inv.invoice_id ?? inv.provider_invoice_id ?? inv.stripe_invoice_id ?? `${inv.status}-${inv.amount_due}`;
+}
+
 function reference(inv: Invoice): string {
   const base = inv.period_start || inv.paid_at || inv.due_at;
-  if (!base) return inv.stripe_invoice_id;
+  if (!base) return invoiceKey(inv);
   const date = new Date(base);
-  if (Number.isNaN(date.getTime())) return inv.stripe_invoice_id;
+  if (Number.isNaN(date.getTime())) return invoiceKey(inv);
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 }
 
@@ -83,7 +90,7 @@ export default function AccountInvoicesPage() {
 
   return (
     <div className="flex flex-col gap-space-8 pb-space-12 animate-in fade-in duration-500">
-      <PageHeader title="Fatura" description="Histórico de faturas da sua assinatura, cobradas pela Stripe com pagamento por Pix." />
+      <PageHeader title="Fatura" description="Histórico de cobranças da sua assinatura pelo Mercado Pago: cartão recorrente automático ou Pix mensal avulso, sem débito automático no Pix." />
       {toast && <Toast type={toast.type} message={toast.message} />}
       <div className="flex gap-8">
         <AccountSidebar active="invoices" />
@@ -113,7 +120,7 @@ export default function AccountInvoicesPage() {
                   </thead>
                   <tbody className="divide-y divide-border-subtle">
                     {invoices.map((inv) => (
-                      <tr key={inv.stripe_invoice_id} className="hover:bg-surface-subtle transition-colors">
+                      <tr key={invoiceKey(inv)} className="hover:bg-surface-subtle transition-colors">
                         <td className="py-3 px-2 font-medium text-text-primary">{reference(inv)}</td>
                         <td className="py-3 px-2 text-text-secondary">{formatDate(inv.due_at)}</td>
                         <td className="py-3 px-2 text-text-secondary">{formatDate(inv.paid_at)}</td>
@@ -139,7 +146,7 @@ export default function AccountInvoicesPage() {
                               target="_blank"
                               rel="noreferrer"
                               className="inline-flex items-center gap-1 text-text-secondary hover:text-action-primary transition-colors"
-                              aria-label="Abrir fatura na Stripe para pagar com Pix"
+                              aria-label="Abrir cobrança da assinatura no Mercado Pago"
                             >
                               <ExternalLink className="h-4 w-4" />
                               Fatura

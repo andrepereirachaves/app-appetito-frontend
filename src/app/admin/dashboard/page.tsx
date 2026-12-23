@@ -322,7 +322,8 @@ export default function DashboardPage() {
                 Há uma cobrança da assinatura em atraso
               </p>
               <p className="text-xs text-red-600 mt-0.5">
-                Regularize o pagamento para evitar a suspensão do serviço.
+                Regularize em Planos com Pix mensal avulso ou cartão recorrente do Mercado Pago.
+                Há tolerância de 7 dias após o vencimento antes da suspensão.
               </p>
             </div>
           </div>
@@ -337,7 +338,8 @@ export default function DashboardPage() {
 
       {subStatus?.status === 'suspended' && (
         <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm font-semibold text-red-900">
-          Sua assinatura está suspensa por inadimplência. Acesse Planos para consultar o status e as cobranças.
+          Sua assinatura está suspensa por inadimplência após a tolerância de 7 dias. Acesse
+          Planos para regularizar com Pix mensal avulso ou cartão recorrente do Mercado Pago.
         </div>
       )}
 
