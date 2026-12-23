@@ -31,3 +31,32 @@ export function getBackendUrl(): string | null {
     return null;
   }
 }
+
+/**
+ * Chama o núcleo. No Cloudflare Workers (plano gratuito, workers.dev),
+ * um Worker NÃO alcança outro Worker da mesma conta via fetch público
+ * workers.dev -> workers.dev: a subrequisição volta 404 HTML da
+ * Cloudflare (reteste 22/12/2026 à noite, com BACKEND_URL já correta).
+ * O caminho gratuito e suportado é o service binding `NUCLEO`
+ * (wrangler.jsonc: services -> appetito-nucleo-teste). Fora do
+ * Cloudflare (Docker/local), cai no fetch normal para BACKEND_URL.
+ */
+export async function backendFetch(
+  url: string,
+  init: RequestInit = {},
+): Promise<Response> {
+  const ctx = (globalThis as Record<symbol, unknown>)[
+    Symbol.for('__cloudflare-context__')
+  ] as { env?: Record<string, unknown> } | undefined;
+  const binding = ctx?.env?.NUCLEO as
+    | { fetch: (input: string, init?: RequestInit) => Promise<Response> }
+    | undefined;
+  if (binding && typeof binding.fetch === 'function') {
+    // Workers não aceita `cache: 'no-store'` do Next no binding.
+    const { cache: _cache, ...rest } = init as RequestInit & {
+      cache?: string;
+    };
+    return binding.fetch(url, rest);
+  }
+  return fetch(url, init);
+}

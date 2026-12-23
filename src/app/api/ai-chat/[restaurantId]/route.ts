@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getBackendUrl } from '@/lib/backend-url';
+import { backendFetch, getBackendUrl } from '@/lib/backend-url';
 
 /**
  * POST /api/ai-chat/{restaurantId}
@@ -17,7 +17,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   let backendRes: Response;
   try {
-    backendRes = await fetch(
+    backendRes = await backendFetch(
       `${backendUrl}/ai/chat/${encodeURIComponent(restaurantId)}`,
       {
         method: 'POST',

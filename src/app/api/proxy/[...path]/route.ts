@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getIronSession } from 'iron-session';
 import { sessionOptions, SessionData } from '@/lib/session';
-import { getBackendUrl } from '@/lib/backend-url';
+import { backendFetch, getBackendUrl } from '@/lib/backend-url';
 
 function cleanUrl(value: string | undefined): string | null {
   const raw = (value || '').trim();
@@ -124,7 +124,7 @@ async function proxy(request: NextRequest, { params }: { params: Promise<{ path:
       requestBody = await request.arrayBuffer();
     }
 
-    const backendResponse = await fetch(targetUrl.toString(), {
+    const backendResponse = await backendFetch(targetUrl.toString(), {
       method: request.method,
       headers,
       body: requestBody,

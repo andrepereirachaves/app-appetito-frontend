@@ -24,6 +24,11 @@
   "vars": {
     "BACKEND_URL": "https://appetito-nucleo-teste.appetito-app.workers.dev"
   },
+  // Service binding para o nucleo: Worker nao alcanca outro Worker da
+  // mesma conta via fetch publico workers.dev (404 da Cloudflare).
+  "services": [
+    { "binding": "NUCLEO", "service": "appetito-nucleo-teste" }
+  ],
   "observability": {
     "enabled": true
   }
