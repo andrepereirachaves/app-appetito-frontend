@@ -58,8 +58,8 @@ async function proxy(request: NextRequest, { params }: { params: Promise<{ path:
     //   coupons/public/validate -> coupons/validate
     //   orders/(public/)checkout -> orders/create
     //   orders/{id}/tracking    -> orders/{id}
-    // Telas cujos endpoints ainda não existem no núcleo (pedidos lista,
-    // catálogo CRUD, mesas, caixa...) seguem recebendo o 404 honesto do
+    // Telas cujos endpoints ainda não existem no núcleo (catálogo CRUD,
+    // mesas, caixa...) seguem recebendo o 404 honesto do
     // núcleo, sem prefixo inventado.
     let corePath = pathParams;
     if (corePath === 'coupons/public/validate') corePath = 'coupons/validate';
@@ -100,6 +100,13 @@ async function proxy(request: NextRequest, { params }: { params: Promise<{ path:
     (pathSegments[0] === 'internal' && pathSegments[1] === 'ifood') ||
     pathSegments[0] === 'subscriptions' ||
     pathSegments[0] === 'appearance' ||
+    // Fila do restaurante (backend PR #20): lista e troca de status são
+    // autenticadas e escopadas à loja da membership. Checkout
+    // (orders/checkout, orders/public/checkout) e tracking
+    // (orders/{id}/tracking) continuam públicos, sem token.
+    (pathSegments[0] === 'orders' &&
+      (pathSegments.length === 1 ||
+        (pathSegments.length === 3 && pathSegments[2] === 'status'))) ||
     (pathSegments[0] === 'auth' &&
       (pathSegments[1] === 'me' || pathSegments[1] === 'consents'));
   if (needsSessionJwt && session.accessToken) {
