@@ -8,7 +8,7 @@ const plans = {
   pix: { available: true, recurring_automatic: false, mode: 'monthly_one_time' },
   plans: [
     { code: 'basic', name: 'Básico', amount_cents: 5900, currency: 'brl' },
-    { code: 'pro', name: 'Profissional', amount_cents: 12900, currency: 'brl' },
+    { code: 'pro', name: 'Atendimento IA', amount_cents: 11900, currency: 'brl' },
   ],
 };
 
