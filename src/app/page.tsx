@@ -11,17 +11,17 @@ const features = [
   {
     icon: QrCode,
     title: 'Cardápio Digital',
-    description: 'Cardápio online com QR Code na mesa. Cliente escaneia, escolhe e pede sem precisar de app.',
+    description: 'Cardápio online pelo link do restaurante. Cliente escolhe e pede sem precisar de app.',
   },
   {
     icon: Smartphone,
-    title: 'PDV Rápido',
-    description: 'Checkout em segundos com suporte a Pix, cartão e dinheiro. Ideal para delivery e balcão.',
+    title: 'Pedidos Online',
+    description: 'Cliente pede pelo cardápio digital e acompanha o status do pedido.',
   },
   {
     icon: LayoutDashboard,
-    title: 'KDS Cozinha',
-    description: 'Painel Kanban em tempo real que organiza os pedidos da cozinha por prioridade e tempo.',
+    title: 'Fila da Cozinha',
+    description: 'Painel de pedidos para acompanhar e atualizar o status: novo, preparando, pronto.',
   },
   {
     icon: Users,
@@ -30,61 +30,59 @@ const features = [
   },
   {
     icon: BarChart3,
-    title: 'Relatórios',
-    description: 'Dashboard com vendas, ticket médio, horários de pico e os produtos mais vendidos.',
+    title: 'Gestão no Painel',
+    description: 'Cardápio, pedidos e aparência do restaurante configurados em um só painel.',
   },
   {
     icon: GitBranch,
-    title: 'Integrações',
-    description: 'Conecte com iFood, WhatsApp, Telegram, Instagram e receba pedidos de todos os canais.',
+    title: 'Atendimento Assistido',
+    description: 'Implantação acompanhada para restaurantes fundadores, canal a canal.',
   },
 ];
 
 const plans = [
   {
     name: 'Essencial',
-    price: 'R$ 59',
+    price: 'R$ 77',
     period: '/mês',
     description: 'Perfeito para pequenos restaurantes que estão começando.',
     features: [
       '1 usuário',
-      '100 pedidos/mês',
+      '250 pedidos/mês',
       'Cardápio digital',
-      'QR Code para mesas',
+      'Link do cardápio para compartilhar',
       'Suporte por e-mail',
     ],
-    cta: 'Comece Grátis',
+    cta: 'Criar conta',
     highlighted: false,
   },
   {
     name: 'Atendimento IA',
-    price: 'R$ 119',
+    price: 'R$ 157',
     period: '/mês',
     description: 'Ideal para restaurantes em crescimento que precisam de mais recursos.',
     features: [
       'Usuários ilimitados',
       'Pedidos ilimitados',
-      'Cardápio digital + QR Code',
-      'Robô de atendimento IA',
-      'KDS (Cozinha)',
-      'Relatórios financeiros',
-      'Suporte prioritário',
+      'Cardápio digital',
+      'Atendimento com IA (implantação assistida)',
+      'Fila de pedidos da cozinha',
+      'Gestão de pedidos no painel',
+      'Suporte por e-mail',
     ],
     cta: 'Assinar Agora',
     highlighted: true,
   },
   {
     name: 'Completo',
-    price: 'R$ 179',
+    price: 'R$ 257',
     period: '/mês',
     description: 'Para redes e restaurantes que exigem recursos avançados.',
     features: [
       'Tudo do Atendimento IA',
-      'Nota fiscal integrada',
-      'API dedicada',
-      'Gerente de sucesso',
-      'SLA 99.9%',
-      'Onboarding personalizado',
+      'Aparência personalizada do cardápio',
+      'Cores da marca por canal',
+      'Fila de pedidos da cozinha',
     ],
     cta: 'Falar com Vendas',
     highlighted: false,
@@ -119,7 +117,7 @@ export default function LandingPage() {
             </Link>
             <Link href="/admin/register">
               <Button variant="primary" size="sm">
-                Comece Grátis
+                Criar conta
               </Button>
             </Link>
           </div>
@@ -145,8 +143,7 @@ export default function LandingPage() {
               </h1>
 
               <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-text-secondary sm:text-xl">
-                Cardápio digital que dá apetite, checkout super rápido sem cadastros
-                demorados, e um painel Kanban perfeito para organizar sua cozinha.
+                Cardápio digital que dá apetite, pedido pelo link do restaurante e um painel para acompanhar a fila da cozinha.
               </p>
 
               <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
@@ -158,12 +155,11 @@ export default function LandingPage() {
                 )}
                 <Link href="/admin/register">
                   <Button variant="strong" size="xl">
-                    Criar Conta Grátis
+                    Criar conta
                   </Button>
                 </Link>
               </div>
 
-              <p className="mt-4 text-sm text-text-muted">Sem cartão de crédito • Cancelamento livre</p>
             </div>
           </div>
         </section>
@@ -176,10 +172,10 @@ export default function LandingPage() {
                 Funcionalidades
               </span>
               <h2 className="mt-4 text-3xl font-black tracking-tight text-text-primary sm:text-4xl">
-                Tudo que seu restaurante precisa
+                O essencial para vender pelo cardápio digital
               </h2>
               <p className="mt-3 text-text-secondary">
-                Do cardápio digital ao relatório de vendas — uma plataforma completa para gestão.
+                Cardápio digital, pedidos e aparência do restaurante em um só painel.
               </p>
             </div>
 
@@ -279,7 +275,7 @@ export default function LandingPage() {
               Pronto para transformar seu restaurante?
             </h2>
             <p className="mt-4 text-lg text-white/80">
-              Crie sua conta grátis em menos de 2 minutos. Sem compromisso.
+              Crie sua conta e configure o cardápio do seu restaurante.
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
               <Link href="/admin/register">
@@ -315,7 +311,7 @@ export default function LandingPage() {
             <div>
               <span className="text-2xl font-black tracking-tighter text-action-strong">Appetito</span>
               <p className="mt-2 text-sm text-text-muted">
-                O sistema completo para gestão de restaurantes.
+                Gestão dos pedidos em um só painel.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-6 text-sm">
