@@ -42,8 +42,8 @@ const features = [
 
 const plans = [
   {
-    name: 'Inicial',
-    price: 'R$ 49',
+    name: 'Essencial',
+    price: 'R$ 59',
     period: '/mês',
     description: 'Perfeito para pequenos restaurantes que estão começando.',
     features: [
@@ -57,8 +57,8 @@ const plans = [
     highlighted: false,
   },
   {
-    name: 'Profissional',
-    price: 'R$ 79',
+    name: 'Atendimento IA',
+    price: 'R$ 119',
     period: '/mês',
     description: 'Ideal para restaurantes em crescimento que precisam de mais recursos.',
     features: [
@@ -74,12 +74,12 @@ const plans = [
     highlighted: true,
   },
   {
-    name: 'Enterprise',
-    price: 'R$ 129',
+    name: 'Completo',
+    price: 'R$ 179',
     period: '/mês',
     description: 'Para redes e restaurantes que exigem recursos avançados.',
     features: [
-      'Tudo do Profissional',
+      'Tudo do Atendimento IA',
       'Nota fiscal integrada',
       'API dedicada',
       'Gerente de sucesso',
