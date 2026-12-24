@@ -43,12 +43,12 @@ const features = [
 const plans = [
   {
     name: 'Essencial',
-    price: 'R$ 59',
+    price: 'R$ 77',
     period: '/mês',
     description: 'Perfeito para pequenos restaurantes que estão começando.',
     features: [
       '1 usuário',
-      '100 pedidos/mês',
+      '250 pedidos/mês',
       'Cardápio digital',
       'Link do cardápio para compartilhar',
       'Suporte por e-mail',
@@ -58,7 +58,7 @@ const plans = [
   },
   {
     name: 'Atendimento IA',
-    price: 'R$ 119',
+    price: 'R$ 157',
     period: '/mês',
     description: 'Ideal para restaurantes em crescimento que precisam de mais recursos.',
     features: [
@@ -75,7 +75,7 @@ const plans = [
   },
   {
     name: 'Completo',
-    price: 'R$ 179',
+    price: 'R$ 257',
     period: '/mês',
     description: 'Para redes e restaurantes que exigem recursos avançados.',
     features: [

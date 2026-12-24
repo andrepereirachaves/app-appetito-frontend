@@ -204,19 +204,19 @@ test.describe('OC-17 ciclo completo — painel', () => {
   test('fatura da assinatura exibida a partir do núcleo', async ({ page }) => {
     await setAdminSession(page);
     await page.route('**/api/proxy/subscriptions/plans', (route) => route.fulfill({
-      json: { plans: [{ code: 'basic', name: 'Básico', amount_cents: 5900, currency: 'brl' }] },
+      json: { plans: [{ code: 'basic', name: 'Básico', amount_cents: 7700, currency: 'brl' }] },
     }));
     await page.route('**/api/proxy/subscriptions/status', (route) => route.fulfill({
       json: {
         status: 'active', plan_code: 'basic', past_due_since: null,
         current_period_end: '2027-01-01T00:00:00Z', trial_end: null,
         cancel_at_period_end: false, cancellation_effective_at: null,
-        invoices: [{ invoice_id: 'pix:in_ciclo_1', provider: 'mercado_pago', provider_invoice_id: 'pix:in_ciclo_1', stripe_invoice_id: null, amount_due: 5900, amount_paid: 5900, currency: 'brl', status: 'paid', due_at: null, paid_at: '2026-12-21T00:00:00Z', hosted_invoice_url: 'https://invoice.example.test/in_ciclo_1', period_start: null, period_end: null }],
+        invoices: [{ invoice_id: 'pix:in_ciclo_1', provider: 'mercado_pago', provider_invoice_id: 'pix:in_ciclo_1', stripe_invoice_id: null, amount_due: 7700, amount_paid: 7700, currency: 'brl', status: 'paid', due_at: null, paid_at: '2026-12-21T00:00:00Z', hosted_invoice_url: 'https://invoice.example.test/in_ciclo_1', period_start: null, period_end: null }],
       },
     }));
     await page.goto('/admin/settings/account/invoices');
     await expect(page.getByText('Pago')).toBeVisible();
-    await expect(page.getByText(/59,00/)).toBeVisible();
+    await expect(page.getByText(/77,00/)).toBeVisible();
     await expect(page.getByRole('link', { name: /Abrir cobrança da assinatura no Mercado Pago/ })).toHaveAttribute('href', 'https://invoice.example.test/in_ciclo_1');
   });
 });

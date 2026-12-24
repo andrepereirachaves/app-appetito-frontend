@@ -7,8 +7,8 @@ const plans = {
   recurring_payment_methods: ['card', 'account_money'],
   pix: { available: true, recurring_automatic: false, mode: 'monthly_one_time' },
   plans: [
-    { code: 'basic', name: 'Básico', amount_cents: 5900, currency: 'brl' },
-    { code: 'pro', name: 'Atendimento IA', amount_cents: 11900, currency: 'brl' },
+    { code: 'basic', name: 'Básico', amount_cents: 7700, currency: 'brl' },
+    { code: 'pro', name: 'Atendimento IA', amount_cents: 15700, currency: 'brl' },
   ],
 };
 
@@ -69,7 +69,7 @@ test('exibe preços e status vindos do núcleo e confirma a troca antes de atual
   page.on('dialog', (dialog) => dialog.accept());
 
   await page.goto('/admin/settings/account/plans');
-  await expect(page.getByText('R$ 59,00')).toBeVisible();
+  await expect(page.getByText('R$ 77,00')).toBeVisible();
   await expect(page.getByText('Assinatura Ativa')).toBeVisible();
   await page.getByRole('button', { name: 'Trocar para este plano' }).click();
   await expect(page.getByRole('button', { name: 'Plano atual', exact: true })).toBeVisible();
